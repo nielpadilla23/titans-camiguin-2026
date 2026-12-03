@@ -731,7 +731,6 @@
                 <h3 class="card-title">${cat.name}</h3>
                 ${badgeHtml}
               </div>
-              <p class="card-desc">${cat.desc}</p>
             </div>
           </div>
 

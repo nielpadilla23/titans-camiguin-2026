@@ -3,8 +3,10 @@
 
   const MAX_CONTRIBUTION = 5000;
   const API_ENDPOINT = "/api/budget";
+  const AUTH_ENDPOINT = "/api/auth";
   const POLL_INTERVAL_MS = 3000;
   const STORAGE_KEY_STATE = "camiguin_2026_budget_state_v3";
+  const STORAGE_KEY_LOCAL_ADMIN = "camiguin_2026_local_admin_v1";
   const LEGACY_STORAGE_KEYS = [
     "camiguin_2026_budget_state_v2",
     "camiguin_2026_budget_state_v1",
@@ -136,6 +138,8 @@
   }
 
   let state = loadState();
+  let isAdmin = false;
+  let adminConfigured = true;
   let editingContributorId = null;
   let editingExpenseItem = null; // { catId, itemId }
   let allBreakdownsOpen = true;
@@ -162,6 +166,44 @@
     pill.classList.add(`is-${mode}`);
     labelEl.textContent = label;
     if (title) pill.title = title;
+  }
+
+  function applyAdminModeUI(nextAdmin) {
+    isAdmin = Boolean(nextAdmin);
+    document.body.classList.toggle("is-admin", isAdmin);
+
+    if (!isAdmin) {
+      editingContributorId = null;
+      editingExpenseItem = null;
+    }
+
+    const headerBtn = document.getElementById("adminHeaderBtn");
+    const headerLabel = document.getElementById("adminHeaderLabel");
+    const footerBtn = document.getElementById("adminFooterBtn");
+    const heroBtn = document.getElementById("heroExpensesBtn");
+    const expSub = document.getElementById("expenses-subtitle");
+    const contribSub = document.getElementById("contributions-subtitle");
+
+    if (headerBtn) {
+      headerBtn.setAttribute("aria-label", isAdmin ? "Log out admin" : "Admin login");
+      headerBtn.title = isAdmin ? "Log out admin" : "Admin login";
+    }
+    if (headerLabel) headerLabel.textContent = isAdmin ? "Log Out" : "Admin";
+    if (footerBtn) footerBtn.textContent = isAdmin ? "Log Out Admin" : "Admin Login";
+    if (heroBtn) heroBtn.textContent = isAdmin ? "Edit Expenses" : "View Expenses";
+
+    if (expSub) {
+      expSub.innerHTML = isAdmin
+        ? "Add named items under each category and split them among <strong>all participants</strong> or <strong>specific people only</strong> (e.g., motorcycle vs. passenger barge fares)."
+        : "To make everything clear for everyone, here are the shared expenses included in our ₱5,000 contribution.";
+    }
+    if (contribSub) {
+      contribSub.innerHTML = isAdmin
+        ? "Add or edit contributors below (<strong>₱5,000 maximum per head</strong>). Shared expenses are automatically deducted from each participant."
+        : "Target contribution is <strong>₱5,000 maximum per head</strong>. Shared expenses are automatically deducted from each participant with a full category breakdown.";
+    }
+
+    updateComputedViews();
   }
 
   function syncOpenBreakdowns() {
@@ -250,6 +292,176 @@
   }
 
   // =========================================================================
+  // Admin Modal & Auth Flow
+  // =========================================================================
+
+  function openAdminModal(initialError = "") {
+    const modal = document.getElementById("admin-modal");
+    const passInput = document.getElementById("admin-password");
+    const errEl = document.getElementById("admin-login-error");
+    const hintEl = document.getElementById("admin-modal-hint");
+    if (!modal) return;
+
+    if (errEl) errEl.textContent = initialError;
+    if (hintEl) {
+      if (backendMode === "local") {
+        hintEl.textContent =
+          "Local preview mode: use username \"admin\" and password \"admin\" to test editing locally.";
+      } else if (!adminConfigured) {
+        hintEl.textContent =
+          "Setup needed: add ADMIN_PASSWORD in Vercel → Settings → Environment Variables, then Redeploy.";
+      } else {
+        hintEl.textContent = "";
+      }
+    }
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    if (passInput) {
+      passInput.value = "";
+      setTimeout(() => passInput.focus(), 40);
+    }
+  }
+
+  function closeAdminModal() {
+    const modal = document.getElementById("admin-modal");
+    const errEl = document.getElementById("admin-login-error");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    if (errEl) errEl.textContent = "";
+  }
+
+  async function handleAdminLogout() {
+    if (backendMode === "cloud") {
+      try {
+        await fetch(AUTH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" }),
+        });
+      } catch {
+        // Proceed with local UI lock
+      }
+    } else {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY_LOCAL_ADMIN);
+      } catch {
+        // Ignore
+      }
+    }
+    applyAdminModeUI(false);
+    showToast("Logged out — Viewer mode active.");
+  }
+
+  function bindAdminAuthEvents() {
+    const headerBtn = document.getElementById("adminHeaderBtn");
+    const footerBtn = document.getElementById("adminFooterBtn");
+    const bannerLogoutBtn = document.getElementById("adminLogoutBannerBtn");
+    const modal = document.getElementById("admin-modal");
+    const closeBtn = document.getElementById("adminModalClose");
+    const form = document.getElementById("admin-login-form");
+    const passInput = document.getElementById("admin-password");
+    const userInput = document.getElementById("admin-username");
+    const togglePassBtn = document.getElementById("togglePassBtn");
+    const errEl = document.getElementById("admin-login-error");
+    const submitBtn = document.getElementById("adminLoginSubmit");
+
+    function onTriggerClick() {
+      if (isAdmin) {
+        handleAdminLogout();
+      } else {
+        openAdminModal();
+      }
+    }
+
+    if (headerBtn) headerBtn.addEventListener("click", onTriggerClick);
+    if (footerBtn) footerBtn.addEventListener("click", onTriggerClick);
+    if (bannerLogoutBtn) bannerLogoutBtn.addEventListener("click", handleAdminLogout);
+    if (closeBtn) closeBtn.addEventListener("click", closeAdminModal);
+
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeAdminModal();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal && modal.classList.contains("is-open")) {
+        closeAdminModal();
+      }
+    });
+
+    if (togglePassBtn && passInput) {
+      togglePassBtn.addEventListener("click", () => {
+        const show = passInput.type === "password";
+        passInput.type = show ? "text" : "password";
+        togglePassBtn.textContent = show ? "Hide" : "Show";
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const username = userInput ? userInput.value.trim() : "admin";
+        const password = passInput ? passInput.value : "";
+
+        if (!username || !password) {
+          if (errEl) errEl.textContent = "Please enter both username and password.";
+          return;
+        }
+
+        if (backendMode === "local") {
+          if (username.toLowerCase() === "admin" && password === "admin") {
+            try {
+              sessionStorage.setItem(STORAGE_KEY_LOCAL_ADMIN, "1");
+            } catch {
+              // Ignore
+            }
+            closeAdminModal();
+            applyAdminModeUI(true);
+            showToast("Admin mode unlocked (Local preview)!");
+          } else if (errEl) {
+            errEl.textContent = "Invalid local credentials (use admin / admin).";
+          }
+          return;
+        }
+
+        if (errEl) errEl.textContent = "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Signing in...";
+        }
+
+        try {
+          const res = await fetch(AUTH_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "login", username, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.authenticated) {
+            if (errEl) errEl.textContent = data.error || "Invalid admin credentials.";
+            return;
+          }
+
+          adminConfigured = true;
+          closeAdminModal();
+          applyAdminModeUI(true);
+          showToast("Admin mode unlocked!");
+        } catch {
+          if (errEl) errEl.textContent = "Network error — could not verify admin login.";
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Unlock Admin Mode";
+          }
+        }
+      });
+    }
+  }
+
+  // =========================================================================
   // Cloud Real-Time Database Sync (/api/budget) with Local Fallback
   // =========================================================================
 
@@ -260,14 +472,12 @@
       serverVersion = data.version;
     }
 
-    // Keep newly added participants' breakdowns expanded if global state is open
     if (allBreakdownsOpen) {
       state.contributors.forEach((c) => {
         if (!prevIds.has(c.id)) openBreakdowns.add(c.id);
       });
     }
 
-    // Clean stale selections
     const validIds = new Set(state.contributors.map((c) => c.id));
     EXPENSE_CATEGORIES.forEach((cat) => {
       addDraftSplit[cat.id].selectedIds.forEach((id) => {
@@ -292,28 +502,52 @@
     if (window.location.protocol === "file:") {
       backendMode = "local";
       setSyncIndicator("local", "Local", "Opened locally — saved in this browser only");
+      restoreLocalAdminSession();
       return;
     }
 
     setSyncIndicator("connecting", "Syncing", "Connecting to live database...");
     try {
-      const res = await fetch(API_ENDPOINT, { cache: "no-store" });
-      const contentType = res.headers.get("content-type") || "";
-      if (!res.ok || !contentType.includes("application/json")) {
-        throw new Error(`API unavailable (${res.status})`);
+      const [budgetRes, authRes] = await Promise.all([
+        fetch(API_ENDPOINT, { cache: "no-store" }),
+        fetch(AUTH_ENDPOINT, { cache: "no-store" }).catch(() => null),
+      ]);
+
+      const contentType = budgetRes.headers.get("content-type") || "";
+      if (!budgetRes.ok || !contentType.includes("application/json")) {
+        throw new Error(`API unavailable (${budgetRes.status})`);
       }
-      const data = await res.json();
+      const data = await budgetRes.json();
       if (!data || !Array.isArray(data.contributors)) {
         throw new Error("Invalid API response");
       }
 
       backendMode = "cloud";
+      if (authRes && authRes.ok) {
+        const authData = await authRes.json().catch(() => null);
+        if (authData) {
+          adminConfigured = Boolean(authData.configured);
+          applyAdminModeUI(Boolean(authData.authenticated));
+        }
+      }
+
       applyRemoteState(data, { notify: false });
       setSyncIndicator("live", "Live", "Connected to live PostgreSQL database — auto-syncing");
       startPolling();
     } catch {
       backendMode = "local";
       setSyncIndicator("local", "Local", "Local preview mode — deploy on Vercel with Postgres for live sync");
+      restoreLocalAdminSession();
+    }
+  }
+
+  function restoreLocalAdminSession() {
+    try {
+      if (sessionStorage.getItem(STORAGE_KEY_LOCAL_ADMIN) === "1") {
+        applyAdminModeUI(true);
+      }
+    } catch {
+      // Ignore
     }
   }
 
@@ -351,6 +585,11 @@
   }
 
   async function mutateCloud(action, payload, { focusCatId = null, onError = null } = {}) {
+    if (!isAdmin) {
+      openAdminModal("Admin login required to make changes.");
+      return false;
+    }
+
     isMutating = true;
     setSyncIndicator("saving", "Saving...", "Syncing change to database...");
     try {
@@ -360,6 +599,14 @@
         body: JSON.stringify({ action, payload }),
       });
       const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401) {
+        applyAdminModeUI(false);
+        openAdminModal("Admin session expired — please sign in again.");
+        setSyncIndicator("live", "Live", "Connected to live PostgreSQL database");
+        return false;
+      }
+
       if (!res.ok) {
         const msg = data.error || "Could not save change.";
         if (onError) onError(msg);
@@ -438,7 +685,7 @@
   function describeItemSplit(item, assigned) {
     if (!assigned.length) {
       return {
-        label: "Unassigned (0 selected — click Edit)",
+        label: isAdmin ? "Unassigned (0 selected — click Edit)" : "Unassigned",
         cls: "is-warning",
         sharePerPerson: 0,
       };
@@ -596,7 +843,7 @@
   }
 
   // =========================================================================
-  // 1. Render Multi-Item Editable Expense Categories
+  // 1. Render Expense Categories (Read-Only for Viewers, Editable for Admin)
   // =========================================================================
 
   function renderExpensesGrid(totals, focusCatId = null) {
@@ -633,10 +880,15 @@
         }
       }
 
+      const emptyMsg = isAdmin
+        ? "No items yet — add a name and amount below."
+        : "No expenses recorded yet.";
+
       const itemsHtml = items.length
         ? items
             .map((item) => {
               const isEditingThis =
+                isAdmin &&
                 editingExpenseItem &&
                 editingExpenseItem.catId === cat.id &&
                 editingExpenseItem.itemId === item.id;
@@ -687,15 +939,8 @@
 
               const assigned = getItemAssignedContributors(item);
               const splitInfo = describeItemSplit(item, assigned);
-
-              return `
-                <li class="expense-item-row">
-                  <div class="expense-item-info">
-                    <span class="expense-item-name">${escapeHtml(item.name)}</span>
-                    <span class="expense-item-share ${splitInfo.cls}">${escapeHtml(splitInfo.label)}</span>
-                  </div>
-                  <div class="expense-item-right">
-                    <span class="expense-item-amt">${formatPeso(item.amount)}</span>
+              const itemActionsHtml = isAdmin
+                ? `
                     <button
                       type="button"
                       class="btn-item-icon"
@@ -710,17 +955,67 @@
                       data-del-item-id="${item.id}"
                       aria-label="Delete ${escapeHtml(item.name)}"
                     >×</button>
+                  `
+                : "";
+
+              return `
+                <li class="expense-item-row">
+                  <div class="expense-item-info">
+                    <span class="expense-item-name">${escapeHtml(item.name)}</span>
+                    <span class="expense-item-share ${splitInfo.cls}">${escapeHtml(splitInfo.label)}</span>
+                  </div>
+                  <div class="expense-item-right">
+                    <span class="expense-item-amt">${formatPeso(item.amount)}</span>
+                    ${itemActionsHtml}
                   </div>
                 </li>
               `;
             })
             .join("")
-        : `<li class="expense-empty-hint">No items yet — add a name and amount below.</li>`;
+        : `<li class="expense-empty-hint">${emptyMsg}</li>`;
 
       const draft = drafts[cat.id] || { name: "", amount: "" };
       const clearDraft = focusCatId === cat.id;
       const splitState = addDraftSplit[cat.id] || { mode: "all", selectedIds: new Set() };
       const isCollapsed = collapsedExpenseCats.has(cat.id);
+
+      const addFormHtml = isAdmin
+        ? `
+            <form class="expense-add-form" data-expense-add-form="${cat.id}" novalidate>
+              <input
+                type="text"
+                name="itemName"
+                class="field-input"
+                aria-label="${cat.name} item name"
+                placeholder="${cat.placeholder}"
+                value="${clearDraft ? "" : escapeHtml(draft.name)}"
+                maxlength="60"
+                autocomplete="off"
+                required
+              />
+              <div class="expense-add-bottom">
+                <div class="peso-input-wrap">
+                  <span class="peso-prefix" aria-hidden="true">₱</span>
+                  <input
+                    type="number"
+                    name="itemAmount"
+                    class="field-input has-prefix"
+                    aria-label="${cat.name} item amount in pesos"
+                    placeholder="Amount"
+                    value="${clearDraft ? "" : escapeHtml(draft.amount)}"
+                    min="0.01"
+                    step="any"
+                    inputmode="decimal"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn-add-expense-item">+ Add</button>
+              </div>
+              ${renderSplitSelectorHtml(`add_${cat.id}`, splitState.mode, splitState.selectedIds)}
+              <p class="expense-form-error" data-add-error="${cat.id}" role="alert"></p>
+            </form>
+          `
+        : "";
 
       return `
         <article class="expense-card ${cat.highlight ? "expense-card-highlight" : ""} ${isCollapsed ? "is-collapsed" : ""}" data-cat-id="${cat.id}">
@@ -761,40 +1056,7 @@
               <ul class="expense-items-list" data-items-list="${cat.id}">
                 ${itemsHtml}
               </ul>
-
-              <form class="expense-add-form" data-expense-add-form="${cat.id}" novalidate>
-                <input
-                  type="text"
-                  name="itemName"
-                  class="field-input"
-                  aria-label="${cat.name} item name"
-                  placeholder="${cat.placeholder}"
-                  value="${clearDraft ? "" : escapeHtml(draft.name)}"
-                  maxlength="60"
-                  autocomplete="off"
-                  required
-                />
-                <div class="expense-add-bottom">
-                  <div class="peso-input-wrap">
-                    <span class="peso-prefix" aria-hidden="true">₱</span>
-                    <input
-                      type="number"
-                      name="itemAmount"
-                      class="field-input has-prefix"
-                      aria-label="${cat.name} item amount in pesos"
-                      placeholder="Amount"
-                      value="${clearDraft ? "" : escapeHtml(draft.amount)}"
-                      min="0.01"
-                      step="any"
-                      inputmode="decimal"
-                      required
-                    />
-                  </div>
-                  <button type="submit" class="btn-add-expense-item">+ Add</button>
-                </div>
-                ${renderSplitSelectorHtml(`add_${cat.id}`, splitState.mode, splitState.selectedIds)}
-                <p class="expense-form-error" data-add-error="${cat.id}" role="alert"></p>
-              </form>
+              ${addFormHtml}
             </div>
           </div>
         </article>
@@ -803,7 +1065,7 @@
 
     bindExpenseGridEvents(gridEl);
 
-    if (focusCatId) {
+    if (isAdmin && focusCatId) {
       const nextInput = gridEl.querySelector(
         `[data-expense-add-form="${focusCatId}"] input[name="itemName"]`
       );
@@ -861,6 +1123,23 @@
   }
 
   function bindExpenseGridEvents(gridEl) {
+    gridEl.querySelectorAll("[data-cat-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const catId = btn.getAttribute("data-cat-toggle");
+        const card = btn.closest(".expense-card");
+        if (!catId || !card) return;
+        const willCollapse = !collapsedExpenseCats.has(catId);
+        if (willCollapse) collapsedExpenseCats.add(catId);
+        else collapsedExpenseCats.delete(catId);
+        card.classList.toggle("is-collapsed", willCollapse);
+        btn.setAttribute("aria-expanded", String(!willCollapse));
+        const labelSpan = btn.querySelector("span");
+        if (labelSpan) labelSpan.textContent = willCollapse ? "Show" : "Hide";
+      });
+    });
+
+    if (!isAdmin) return;
+
     gridEl.querySelectorAll("[data-expense-add-form]").forEach((form) => {
       const catId = form.getAttribute("data-expense-add-form");
       bindSplitControlEvents(
@@ -1004,21 +1283,6 @@
       });
     });
 
-    gridEl.querySelectorAll("[data-cat-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const catId = btn.getAttribute("data-cat-toggle");
-        const card = btn.closest(".expense-card");
-        if (!catId || !card) return;
-        const willCollapse = !collapsedExpenseCats.has(catId);
-        if (willCollapse) collapsedExpenseCats.add(catId);
-        else collapsedExpenseCats.delete(catId);
-        card.classList.toggle("is-collapsed", willCollapse);
-        btn.setAttribute("aria-expanded", String(!willCollapse));
-        const labelSpan = btn.querySelector("span");
-        if (labelSpan) labelSpan.textContent = willCollapse ? "Show" : "Hide";
-      });
-    });
-
     gridEl.querySelectorAll("[data-edit-item-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const catId = btn.getAttribute("data-edit-item-cat");
@@ -1125,7 +1389,11 @@
     if (!state.contributors.length) {
       listEl.innerHTML = `
         <div class="empty-state-card">
-          No participants added yet. Use the <strong>Add Contributor</strong> form above to start tracking contributions and expense splits.
+          ${
+            isAdmin
+              ? "No participants added yet. Use the <strong>Add Contributor</strong> form above to start tracking contributions and expense splits."
+              : "No participants recorded yet."
+          }
         </div>
       `;
       return;
@@ -1159,8 +1427,21 @@
           netStatusText = "Additional Needed (Kulang)";
         }
 
-        const isEditing = editingContributorId === person.id;
+        const isEditing = isAdmin && editingContributorId === person.id;
         const isBreakdownOpen = openBreakdowns.has(person.id);
+
+        const contribActionsHtml = isAdmin
+          ? `
+              <div class="contrib-actions">
+                <button type="button" class="btn-card-action" data-edit-btn="${person.id}">
+                  ${isEditing ? "Editing" : "Edit"}
+                </button>
+                <button type="button" class="btn-card-action btn-card-remove" data-remove-btn="${person.id}" aria-label="Remove ${escapeHtml(person.name)}">
+                  Remove
+                </button>
+              </div>
+            `
+          : "";
 
         const editPanelHtml = isEditing
           ? `
@@ -1252,14 +1533,7 @@
                   <span class="contrib-pct">${pct}% of ₱5,000</span>
                 </div>
               </div>
-              <div class="contrib-actions">
-                <button type="button" class="btn-card-action" data-edit-btn="${person.id}">
-                  ${isEditing ? "Editing" : "Edit"}
-                </button>
-                <button type="button" class="btn-card-action btn-card-remove" data-remove-btn="${person.id}" aria-label="Remove ${escapeHtml(person.name)}">
-                  Remove
-                </button>
-              </div>
+              ${contribActionsHtml}
             </div>
 
             ${editPanelHtml}
@@ -1327,6 +1601,22 @@
   }
 
   function bindContributorCardEvents(listEl) {
+    listEl.querySelectorAll("[data-toggle-breakdown]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-toggle-breakdown");
+        const box = listEl.querySelector(`[data-breakdown-box="${id}"]`);
+        if (!box) return;
+        const willOpen = !box.classList.contains("is-open");
+        box.classList.toggle("is-open", willOpen);
+        btn.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen) openBreakdowns.add(id);
+        else openBreakdowns.delete(id);
+        syncToggleAllButtonLabel();
+      });
+    });
+
+    if (!isAdmin) return;
+
     listEl.querySelectorAll("[data-edit-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-edit-btn");
@@ -1425,20 +1715,6 @@
         showToast(`Removed ${person.name} from participants.`);
       });
     });
-
-    listEl.querySelectorAll("[data-toggle-breakdown]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-toggle-breakdown");
-        const box = listEl.querySelector(`[data-breakdown-box="${id}"]`);
-        if (!box) return;
-        const willOpen = !box.classList.contains("is-open");
-        box.classList.toggle("is-open", willOpen);
-        btn.setAttribute("aria-expanded", String(willOpen));
-        if (willOpen) openBreakdowns.add(id);
-        else openBreakdowns.delete(id);
-        syncToggleAllButtonLabel();
-      });
-    });
   }
 
   function syncToggleAllButtonLabel() {
@@ -1471,6 +1747,11 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!isAdmin) {
+        openAdminModal("Admin login required to add contributors.");
+        return;
+      }
+
       const name = nameInput.value.trim();
       const rawAmt = amountInput.value.trim();
       const amt = rawAmt === "" ? 0 : Number(rawAmt);
@@ -1560,6 +1841,7 @@
     const clearExpensesBtn = document.getElementById("clearExpensesBtn");
     if (clearExpensesBtn) {
       clearExpensesBtn.addEventListener("click", async () => {
+        if (!isAdmin) return;
         editingExpenseItem = null;
         EXPENSE_CATEGORIES.forEach((cat) => {
           addDraftSplit[cat.id] = { mode: "all", selectedIds: new Set() };
@@ -1583,6 +1865,7 @@
     const resetDefaultsBtn = document.getElementById("resetDefaultsBtn");
     if (resetDefaultsBtn) {
       resetDefaultsBtn.addEventListener("click", async () => {
+        if (!isAdmin) return;
         editingContributorId = null;
         editingExpenseItem = null;
         EXPENSE_CATEGORIES.forEach((cat) => {
@@ -1710,10 +1993,8 @@ IMPORTANT REMINDERS:
   }
 
   function bindCopyButtons() {
-    ["copyHeaderBtn", "copyFooterBtn"].forEach((id) => {
-      const btn = document.getElementById(id);
-      if (btn) btn.addEventListener("click", copyAnnouncement);
-    });
+    const btn = document.getElementById("copyHeaderBtn");
+    if (btn) btn.addEventListener("click", copyAnnouncement);
   }
 
   // =========================================================================
@@ -1786,10 +2067,11 @@ IMPORTANT REMINDERS:
     elements.forEach((el) => observer.observe(el));
   }
 
-  // Initialize everything
+  // Initialize everything (starts in Viewer Mode by default)
   syncOpenBreakdowns();
-  updateComputedViews();
+  applyAdminModeUI(false);
   syncToggleAllButtonLabel();
+  bindAdminAuthEvents();
   bindAddContributorForm();
   bindGlobalControls();
   bindCopyButtons();

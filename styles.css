@@ -232,11 +232,14 @@ button {
   background: var(--danger-700);
 }
 
-.btn-copy-header {
+.btn-header-icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 6px 10px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--surface-border);
   background: var(--surface);
@@ -244,21 +247,99 @@ button {
   font-size: 0.78rem;
   font-weight: 600;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.btn-copy-header svg {
+.btn-header-icon svg {
   width: 15px;
   height: 15px;
+  flex-shrink: 0;
 }
 
-.btn-copy-header:hover {
+.btn-header-label {
+  display: none;
+}
+
+.btn-header-icon:hover {
   border-color: var(--teal-700);
   background: var(--teal-100);
 }
 
-.btn-copy-header:active {
-  transform: scale(0.97);
+.btn-header-icon:active {
+  transform: scale(0.96);
+}
+
+.btn-admin-trigger .icon-unlocked {
+  display: none;
+}
+
+body.is-admin .btn-admin-trigger {
+  background: var(--emerald-100);
+  border-color: rgba(25, 107, 87, 0.35);
+  color: var(--emerald-700);
+}
+
+body.is-admin .btn-admin-trigger .icon-locked {
+  display: none;
+}
+
+body.is-admin .btn-admin-trigger .icon-unlocked {
+  display: inline;
+}
+
+/* Viewer-Only vs Admin-Only Visibility */
+.admin-only {
+  display: none !important;
+}
+
+body.is-admin .admin-only {
+  display: revert !important;
+}
+
+body.is-admin .admin-banner.admin-only {
+  display: block !important;
+}
+
+body.is-admin .add-contributor-card.admin-only {
+  display: block !important;
+}
+
+/* Active Admin Mode Slim Bar */
+.admin-banner {
+  background: linear-gradient(90deg, var(--teal-900), var(--emerald-700));
+  color: #ffffff;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.admin-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.admin-banner-text {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.btn-admin-logout {
+  flex-shrink: 0;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: background 0.16s ease;
+}
+
+.btn-admin-logout:hover {
+  background: rgba(255, 255, 255, 0.28);
 }
 
 /* Mobile quick pill nav */
@@ -2063,6 +2144,141 @@ button {
   border-color: var(--coral-600);
 }
 
+.btn-footer-admin {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-footer-admin:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+/* Admin Login Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(6, 40, 48, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--teal-950);
+  margin: 0 0 3px;
+}
+
+.modal-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  background: var(--teal-100);
+  color: var(--teal-900);
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .field-input {
+  padding-right: 60px;
+}
+
+.btn-toggle-pass {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: var(--teal-800);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.btn-toggle-pass:hover {
+  background: var(--teal-100);
+}
+
+.modal-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.modal-hint:empty {
+  display: none;
+}
+
+.modal-submit-btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
 .toast {
   position: fixed;
   left: 50%;
@@ -2124,6 +2340,14 @@ button {
 @media (min-width: 640px) {
   .container {
     padding: 0 24px;
+  }
+
+  .btn-header-icon {
+    padding: 0 12px;
+  }
+
+  .btn-header-label {
+    display: inline;
   }
 
   .hero {

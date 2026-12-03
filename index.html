@@ -6,7 +6,7 @@
   <title>TITANS Camiguin ’26 — Dec 12–14 | Trip Budget &amp; Contributions</title>
   <meta
     name="description"
-    content="Camiguin Trip! December 12–14, 2026 (Saturday–Monday). 3 Days & 2 Nights trip inclusions, interactive ₱5,000 contribution tracker, shared expense calculator, per-contributor breakdown, and reminders."
+    content="TITANS Camiguin '26! December 12–14, 2026 (Saturday–Monday). 3 Days & 2 Nights trip inclusions, live ₱5,000 contribution tracker, shared expense breakdown, and reminders."
   />
   <meta name="theme-color" content="#0d4f5c" />
 
@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Sticky Top Header -->
@@ -44,16 +44,38 @@
       <div class="header-right">
         <span class="sync-pill is-connecting" id="sync-status" role="status" aria-live="polite" title="Sync status">
           <span class="sync-dot" aria-hidden="true"></span>
-          <span class="sync-label" id="sync-label">Connecting</span>
+          <span class="sync-label" id="sync-label">Syncing</span>
         </span>
 
-        <button type="button" class="btn-copy-header" id="copyHeaderBtn" aria-label="Copy trip announcement and breakdown">
+        <button type="button" class="btn-header-icon" id="copyHeaderBtn" aria-label="Copy trip summary and breakdown" title="Copy summary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span>Copy</span>
+          <span class="btn-header-label">Copy</span>
         </button>
+
+        <button type="button" class="btn-header-icon btn-admin-trigger" id="adminHeaderBtn" aria-label="Admin login" title="Admin login">
+          <svg class="icon-locked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <svg class="icon-unlocked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+          </svg>
+          <span class="btn-header-label" id="adminHeaderLabel">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Active Strip (visible only when signed in as admin) -->
+    <div class="admin-banner admin-only" id="admin-banner" role="status">
+      <div class="container admin-banner-inner">
+        <span class="admin-banner-text">
+          <strong>Admin Mode</strong> — You can add, edit, and delete contributors &amp; expenses.
+        </span>
+        <button type="button" class="btn-admin-logout" id="adminLogoutBannerBtn">Log Out</button>
       </div>
     </div>
 
@@ -136,7 +158,7 @@
         </div>
 
         <div class="hero-actions">
-          <a href="#inclusions" class="btn btn-primary">Edit Expenses</a>
+          <a href="#inclusions" class="btn btn-primary" id="heroExpensesBtn">View Expenses</a>
           <a href="#contributions" class="btn btn-glass">Contributions</a>
         </div>
       </div>
@@ -149,18 +171,16 @@
       </div>
     </section>
 
-    <!-- What's Included & Editable Shared Expenses Section -->
+    <!-- What's Included & Shared Expenses Section -->
     <section class="section" id="inclusions" aria-labelledby="inclusions-title">
       <div class="container">
         <div class="section-header-row reveal">
           <div class="section-header">
-            <span class="section-kicker">Budget &amp; Auto-Split Calculator</span>
+            <span class="section-kicker">Budget &amp; Expense Breakdown</span>
             <h2 class="section-title" id="inclusions-title">What’s Included in the ₱5,000?</h2>
-            <p class="section-subtitle">
-              To make everything clear for everyone, here are the expenses included in our ₱5,000
-              contribution. Add named items under each category and split them among
-              <strong>all participants</strong> or <strong>specific people only</strong> (e.g.,
-              motorcycle vs. passenger barge fares).
+            <p class="section-subtitle" id="expenses-subtitle">
+              To make everything clear for everyone, here are the shared expenses included in our
+              ₱5,000 contribution.
             </p>
           </div>
           <div class="header-tools">
@@ -173,13 +193,18 @@
             >
               Hide Expenses
             </button>
-            <button type="button" class="btn-subtle btn-subtle-danger" id="clearExpensesBtn" title="Reset all expenses to ₱0">
+            <button
+              type="button"
+              class="btn-subtle btn-subtle-danger admin-only"
+              id="clearExpensesBtn"
+              title="Reset all expenses to ₱0"
+            >
               Clear Expenses
             </button>
           </div>
         </div>
 
-        <!-- Dynamic Editable Expense Category Cards -->
+        <!-- Dynamic Expense Category Cards -->
         <div class="inclusions-grid" id="expenses-grid"></div>
 
         <!-- Live Shared Expense Summary Bar -->
@@ -209,17 +234,16 @@
           <div class="section-header">
             <span class="section-kicker">Shared Fund &amp; Breakdown</span>
             <h2 class="section-title" id="contributions-title">Current Contribution Update</h2>
-            <p class="section-subtitle">
-              Add or edit contributors below (<strong>₱5,000 maximum per head</strong>). Shared
-              expenses are automatically deducted equally from every participant with a full
-              category breakdown.
+            <p class="section-subtitle" id="contributions-subtitle">
+              Target contribution is <strong>₱5,000 maximum per head</strong>. Shared expenses are
+              automatically deducted from each participant with a full category breakdown.
             </p>
           </div>
           <div class="header-tools">
             <button type="button" class="btn-subtle" id="toggleAllBreakdownsBtn">
               Hide Breakdowns
             </button>
-            <button type="button" class="btn-subtle btn-subtle-danger" id="resetDefaultsBtn">
+            <button type="button" class="btn-subtle btn-subtle-danger admin-only" id="resetDefaultsBtn">
               Reset Defaults
             </button>
           </div>
@@ -245,8 +269,8 @@
           </div>
         </div>
 
-        <!-- Add Contributor Form Card -->
-        <form class="add-contributor-card reveal" id="add-contributor-form" novalidate>
+        <!-- Add Contributor Form Card (Admin Only) -->
+        <form class="add-contributor-card admin-only reveal" id="add-contributor-form" novalidate>
           <div class="add-card-head">
             <h3 class="add-card-title">Add Contributor</h3>
             <span class="max-cap-pill">Max ₱5,000 / head</span>
@@ -380,14 +404,68 @@
         <p class="footer-title">TITANS CAMIGUIN ’26</p>
         <p class="footer-meta">December 12–14, 2026 (Saturday–Monday) • 3 Days &amp; 2 Nights</p>
       </div>
+      <button type="button" class="btn-footer-admin" id="adminFooterBtn">Admin Login</button>
     </div>
   </footer>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
-    Announcement copied to clipboard!
+  <!-- Admin Login Modal -->
+  <div class="modal-backdrop" id="admin-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="admin-modal-title">Admin Sign In</h2>
+          <p class="modal-sub">Only the trip admin can add, edit, or delete entries.</p>
+        </div>
+        <button type="button" class="modal-close" id="adminModalClose" aria-label="Close modal">×</button>
+      </div>
+
+      <form class="modal-form" id="admin-login-form" novalidate>
+        <div class="field-group">
+          <label for="admin-username" class="field-label">Admin Username</label>
+          <input
+            type="text"
+            id="admin-username"
+            name="username"
+            class="field-input"
+            value="admin"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="admin-password" class="field-label">Admin Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="admin-password"
+              name="password"
+              class="field-input"
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="btn-toggle-pass" id="togglePassBtn" aria-label="Show password">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <p class="modal-hint" id="admin-modal-hint"></p>
+        <p class="form-error" id="admin-login-error" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="btn btn-add-submit modal-submit-btn" id="adminLoginSubmit">
+          Unlock Admin Mode
+        </button>
+      </form>
+    </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
+    Summary copied to clipboard!
+  </div>
+
+  <script src="script.js?v=3"></script>
 </body>
 </html>

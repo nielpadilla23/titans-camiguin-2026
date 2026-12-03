@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { getAdminSession, getAdminConfig } = require("./_auth");
 const {
   VALID_CATEGORIES,
   DEFAULT_CONTRIBUTORS,
@@ -93,6 +94,20 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === "POST") {
+    const adminConfig = getAdminConfig();
+    if (!adminConfig.configured) {
+      return sendJson(res, 503, {
+        error: "ADMIN_PASSWORD is not configured on the server yet.",
+      });
+    }
+
+    const session = getAdminSession(req);
+    if (!session) {
+      return sendJson(res, 401, {
+        error: "Admin login required to make changes.",
+      });
+    }
+
     let body;
     try {
       body = await parseBody(req);

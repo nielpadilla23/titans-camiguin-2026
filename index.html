@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TITANS Camiguin ’26 — Dec 12–14 | Trip Budget &amp; Contributions</title>
+  <meta
+    name="description"
+    content="Camiguin Trip! December 12–14, 2026 (Saturday–Monday). 3 Days & 2 Nights trip inclusions, interactive ₱5,000 contribution tracker, shared expense calculator, per-contributor breakdown, and reminders."
+  />
+  <meta name="theme-color" content="#0d4f5c" />
+
+  <!-- Editorial & Modern Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="TITANS Camiguin 2026 Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0 2 .6 2 .6" />
+            <path d="M4 15l5.5-8.5L13 12l2.5-3.5L20 15" />
+            <circle cx="17.5" cy="5.5" r="1.5" />
+          </svg>
+        </span>
+        <span class="brand-text">TITANS Camiguin <strong>’26</strong></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#inclusions" class="nav-link">Expenses</a>
+        <a href="#contributions" class="nav-link">Contributions</a>
+        <a href="#reminders" class="nav-link">Reminders</a>
+      </nav>
+
+      <div class="header-right">
+        <span class="sync-pill is-connecting" id="sync-status" role="status" aria-live="polite" title="Sync status">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span class="sync-label" id="sync-label">Connecting</span>
+        </span>
+
+        <button type="button" class="btn-copy-header" id="copyHeaderBtn" aria-label="Copy trip announcement and breakdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Jump Pills -->
+    <div class="mobile-pill-nav" aria-label="Quick sections">
+      <div class="container mobile-pill-scroll">
+        <a href="#inclusions" class="pill-link">Expenses</a>
+        <a href="#contributions" class="pill-link">Contributions</a>
+        <a href="#reminders" class="pill-link">Reminders</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg">
+        <img
+          src="assets/camiguin-hero.jpg"
+          alt="White Island sandbar and Mount Hibok-Hibok in Camiguin Island, Philippines"
+          class="hero-img"
+        />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <span>3 Days &amp; 2 Nights • Island Getaway</span>
+        </div>
+
+        <h1 class="hero-title" id="hero-title">CAMIGUIN TRIP!</h1>
+
+        <div class="hero-date-row">
+          <span class="date-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            December 12–14, 2026 (Saturday–Monday)
+          </span>
+        </div>
+
+        <!-- Key Snapshot & Live Countdown -->
+        <div class="hero-stats-panel">
+          <div class="stat-box stat-price">
+            <span class="stat-label">Max Contribution / Head</span>
+            <span class="stat-value">₱5,000</span>
+            <span class="stat-sub">Auto-split &amp; refundable excess</span>
+          </div>
+
+          <div class="stat-divider" aria-hidden="true"></div>
+
+          <div class="stat-box stat-countdown">
+            <span class="stat-label" id="countdown-label">Countdown to Departure</span>
+            <div class="countdown-grid" id="countdown" aria-live="polite">
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-days">--</span>
+                <span class="cd-text">Days</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">:</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-hours">--</span>
+                <span class="cd-text">Hrs</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">:</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-mins">--</span>
+                <span class="cd-text">Min</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">:</span>
+              <div class="cd-unit">
+                <span class="cd-num" id="cd-secs">--</span>
+                <span class="cd-text">Sec</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#inclusions" class="btn btn-primary">Edit Expenses</a>
+          <a href="#contributions" class="btn btn-glass">Contributions</a>
+        </div>
+      </div>
+
+      <!-- Subtle Wave Transition -->
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+          <path d="M0,48 C320,96 640,0 960,44 C1180,74 1340,54 1440,38 L1440,80 L0,80 Z" fill="currentColor"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- What's Included & Editable Shared Expenses Section -->
+    <section class="section" id="inclusions" aria-labelledby="inclusions-title">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <span class="section-kicker">Budget &amp; Auto-Split Calculator</span>
+            <h2 class="section-title" id="inclusions-title">What’s Included in the ₱5,000?</h2>
+            <p class="section-subtitle">
+              To make everything clear for everyone, here are the expenses included in our ₱5,000
+              contribution. Add named items under each category and split them among
+              <strong>all participants</strong> or <strong>specific people only</strong> (e.g.,
+              motorcycle vs. passenger barge fares).
+            </p>
+          </div>
+          <div class="header-tools">
+            <button
+              type="button"
+              class="btn-subtle"
+              id="toggleExpensesBtn"
+              aria-expanded="true"
+              aria-controls="expenses-grid"
+            >
+              Hide Expenses
+            </button>
+            <button type="button" class="btn-subtle btn-subtle-danger" id="clearExpensesBtn" title="Reset all expenses to ₱0">
+              Clear Expenses
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Editable Expense Category Cards -->
+        <div class="inclusions-grid" id="expenses-grid"></div>
+
+        <!-- Live Shared Expense Summary Bar -->
+        <div class="expense-summary-bar reveal" aria-live="polite">
+          <div class="exp-sum-item">
+            <span class="exp-sum-label">Total Shared Expenses</span>
+            <span class="exp-sum-value" id="exp-total">₱0</span>
+          </div>
+          <div class="exp-sum-item">
+            <span class="exp-sum-label" id="exp-per-head-label">
+              Equal Share / Participant (<span id="exp-participant-count">4</span>)
+            </span>
+            <span class="exp-sum-value text-coral" id="exp-per-head">₱0</span>
+          </div>
+          <div class="exp-sum-item">
+            <span class="exp-sum-label" id="exp-pool-label">Remaining Group Pool</span>
+            <span class="exp-sum-value text-emerald" id="exp-pool-net">₱10,000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contributions & Per-Contributor Breakdown Section -->
+    <section class="section section-tinted" id="contributions" aria-labelledby="contributions-title">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <span class="section-kicker">Shared Fund &amp; Breakdown</span>
+            <h2 class="section-title" id="contributions-title">Current Contribution Update</h2>
+            <p class="section-subtitle">
+              Add or edit contributors below (<strong>₱5,000 maximum per head</strong>). Shared
+              expenses are automatically deducted equally from every participant with a full
+              category breakdown.
+            </p>
+          </div>
+          <div class="header-tools">
+            <button type="button" class="btn-subtle" id="toggleAllBreakdownsBtn">
+              Hide Breakdowns
+            </button>
+            <button type="button" class="btn-subtle btn-subtle-danger" id="resetDefaultsBtn">
+              Reset Defaults
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Metrics Strip -->
+        <div class="summary-strip reveal">
+          <div class="summary-metric">
+            <span class="metric-label">Total Collected</span>
+            <span class="metric-value text-teal" id="total-collected">₱10,000</span>
+          </div>
+          <div class="summary-metric">
+            <span class="metric-label">Total Expenses</span>
+            <span class="metric-value text-coral" id="summary-expenses">₱0</span>
+          </div>
+          <div class="summary-metric">
+            <span class="metric-label" id="summary-per-head-label">Deducted / Head</span>
+            <span class="metric-value" id="summary-per-head">₱0</span>
+          </div>
+          <div class="summary-metric">
+            <span class="metric-label">Participants</span>
+            <span class="metric-value" id="contributor-count">4</span>
+          </div>
+        </div>
+
+        <!-- Add Contributor Form Card -->
+        <form class="add-contributor-card reveal" id="add-contributor-form" novalidate>
+          <div class="add-card-head">
+            <h3 class="add-card-title">Add Contributor</h3>
+            <span class="max-cap-pill">Max ₱5,000 / head</span>
+          </div>
+
+          <div class="add-form-grid">
+            <div class="field-group">
+              <label for="new-contrib-name" class="field-label">Participant Name</label>
+              <input
+                type="text"
+                id="new-contrib-name"
+                name="name"
+                class="field-input"
+                placeholder="e.g., Juan"
+                maxlength="40"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="new-contrib-amount" class="field-label">Contribution (₱0 – ₱5,000)</label>
+              <div class="peso-input-wrap">
+                <span class="peso-prefix" aria-hidden="true">₱</span>
+                <input
+                  type="number"
+                  id="new-contrib-amount"
+                  name="amount"
+                  class="field-input has-prefix"
+                  placeholder="0"
+                  min="0"
+                  max="5000"
+                  step="any"
+                  inputmode="decimal"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-action">
+              <button type="submit" class="btn btn-add-submit">
+                + Add Participant
+              </button>
+            </div>
+          </div>
+
+          <p class="form-error" id="add-form-error" role="alert" aria-live="polite"></p>
+        </form>
+
+        <!-- Contributors List with Per-Contributor Breakdown -->
+        <div class="contributors-grid" id="contributors-list"></div>
+      </div>
+    </section>
+
+    <!-- Important Reminders Section -->
+    <section class="section" id="reminders" aria-labelledby="reminders-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Before We Go</span>
+          <h2 class="section-title" id="reminders-title">Important Reminders</h2>
+          <p class="section-subtitle">
+            A few quick things to keep in mind so our trip stays smooth, stress-free, and transparent.
+          </p>
+        </div>
+
+        <div class="reminders-stack">
+          <!-- Reminder 1 -->
+          <article class="reminder-card reminder-emerald reveal">
+            <div class="reminder-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div class="reminder-content">
+              <h3 class="reminder-heading">Transparent &amp; Equal Refund of Excess</h3>
+              <p class="reminder-text">
+                If there is any excess money left after settling all expenses, we will divide it
+                equally and refund it to everyone. Don’t worry, we will be transparent with all
+                expenses.
+              </p>
+            </div>
+          </article>
+
+          <!-- Reminder 2 -->
+          <article class="reminder-card reminder-teal reveal">
+            <div class="reminder-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+              </svg>
+            </div>
+            <div class="reminder-content">
+              <h3 class="reminder-heading">Bring Extra Personal &amp; Emergency Allowance</h3>
+              <p class="reminder-text">
+                Please bring your own extra allowance for personal expenses and emergency purposes,
+                just in case the ₱5,000 contribution is not enough or unexpected expenses come up
+                along the way.
+              </p>
+            </div>
+          </article>
+
+          <!-- Reminder 3 -->
+          <article class="reminder-card reminder-coral reveal">
+            <div class="reminder-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <div class="reminder-content">
+              <h3 class="reminder-heading">Lunch &amp; Cravings Are Separate</h3>
+              <p class="reminder-text">
+                Please note that only breakfast and dinner are included in the food budget, since we
+                won’t be able to cook lunch. Be sure to prepare extra money for lunch and other
+                personal cravings.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <p class="footer-title">TITANS CAMIGUIN ’26</p>
+        <p class="footer-meta">December 12–14, 2026 (Saturday–Monday) • 3 Days &amp; 2 Nights</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
+    Announcement copied to clipboard!
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

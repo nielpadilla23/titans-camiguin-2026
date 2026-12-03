@@ -1,0 +1,12 @@
+{
+  "name": "titans-camiguin-2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TITANS Camiguin '26 mobile-responsive trip budget, contribution tracker, and shared expense splitter with PostgreSQL real-time sync on Vercel.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

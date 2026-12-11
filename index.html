@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Sticky Top Header -->
@@ -171,13 +171,13 @@
       </div>
     </section>
 
-    <!-- What's Included & Shared Expenses Section -->
+    <!-- Shared Expenses Unified Module Section -->
     <section class="section" id="inclusions" aria-labelledby="inclusions-title">
       <div class="container">
         <div class="section-header-row reveal">
           <div class="section-header">
             <span class="section-kicker">Budget &amp; Expense Breakdown</span>
-            <h2 class="section-title" id="inclusions-title">What’s Included in the ₱5,000?</h2>
+            <h2 class="section-title" id="inclusions-title">Shared Expenses</h2>
             <p class="section-subtitle" id="expenses-subtitle">
               To make everything clear for everyone, here are the shared expenses included in our
               ₱5,000 contribution.
@@ -189,7 +189,7 @@
               class="btn-subtle"
               id="toggleExpensesBtn"
               aria-expanded="true"
-              aria-controls="expenses-grid"
+              aria-controls="expenses-module"
             >
               Hide Expenses
             </button>
@@ -204,8 +204,77 @@
           </div>
         </div>
 
-        <!-- Dynamic Expense Category Cards -->
-        <div class="inclusions-grid" id="expenses-grid"></div>
+        <!-- Unified Collapsible Expenses Module -->
+        <div class="expenses-module" id="expenses-module">
+          <!-- Single Unified Add Expense Form (Admin Only) -->
+          <form class="unified-add-card admin-only" id="unified-expense-form" novalidate>
+            <div class="add-card-head">
+              <h3 class="add-card-title">Add Expense</h3>
+              <span class="max-cap-pill">Auto-splits &amp; deducts</span>
+            </div>
+
+            <div class="unified-form-grid">
+              <div class="field-group">
+                <label for="new-expense-category" class="field-label">Category</label>
+                <select id="new-expense-category" name="categoryId" class="field-input field-select">
+                  <option value="barge">Barge Fare</option>
+                  <option value="accommodation">Accommodation</option>
+                  <option value="food">Food (Breakfast &amp; Dinner)</option>
+                  <option value="entrance">Entrance Fees</option>
+                  <option value="boat">Boat Rental</option>
+                  <option value="other">Other Expenses</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="new-expense-name" class="field-label">Expense Name</label>
+                <input
+                  type="text"
+                  id="new-expense-name"
+                  name="itemName"
+                  class="field-input"
+                  placeholder="e.g., Motorcycle 1 / Passenger fare"
+                  maxlength="60"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="new-expense-amount" class="field-label">Amount (₱)</label>
+                <div class="peso-input-wrap">
+                  <span class="peso-prefix" aria-hidden="true">₱</span>
+                  <input
+                    type="number"
+                    id="new-expense-amount"
+                    name="itemAmount"
+                    class="field-input has-prefix"
+                    placeholder="0"
+                    min="0.01"
+                    step="any"
+                    inputmode="decimal"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="unified-form-footer">
+              <div id="unified-add-split-slot" class="unified-split-slot"></div>
+              <button type="submit" class="btn btn-add-submit unified-submit-btn">
+                + Add Expense
+              </button>
+            </div>
+
+            <p class="form-error" id="unified-expense-error" role="alert" aria-live="polite"></p>
+          </form>
+
+          <!-- Unified Expenses List + Category Filter Pills -->
+          <div class="unified-list-card">
+            <div class="expense-filter-bar" id="expense-filter-bar" role="tablist" aria-label="Filter expenses by category"></div>
+            <ul class="unified-expenses-list" id="unified-expenses-list"></ul>
+          </div>
+        </div>
 
         <!-- Live Shared Expense Summary Bar -->
         <div class="expense-summary-bar reveal" aria-live="polite">
@@ -466,6 +535,6 @@
     Summary copied to clipboard!
   </div>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

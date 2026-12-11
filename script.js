@@ -27,98 +27,50 @@
     {
       id: "barge",
       name: "Barge Fare",
+      shortName: "Barge",
       desc: "Round-trip (back and forth) — passenger & motorcycle fares",
       placeholder: "e.g., Motorcycle 1 / Passenger fare",
-      iconClass: "icon-teal",
-      highlight: false,
-      badge: null,
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-          <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
-          <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
-          <path d="M12 10v4" />
-          <path d="M12 2v3" />
-        </svg>`,
     },
     {
       id: "accommodation",
       name: "Accommodation",
+      shortName: "Accommodation",
       desc: "Good for 3 Days and 2 Nights",
       placeholder: "e.g., Resort Room 1 (2 nights)",
-      iconClass: "icon-emerald",
-      highlight: false,
-      badge: null,
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5L12 3l9 7.5" />
-          <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-          <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6" />
-        </svg>`,
     },
     {
       id: "food",
       name: "Food",
-      desc: "Breakfast and Dinner only, mag luto lang ta. (lunch is not included)",
+      shortName: "Food",
+      desc: "Breakfast and Dinner only (lunch is not included)",
       placeholder: "e.g., Day 1 Dinner groceries",
-      iconClass: "icon-coral",
-      highlight: true,
-      badge: { text: "Lunch Not Included", cls: "badge-amber" },
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-          <path d="M7 2v20" />
-          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
-        </svg>`,
     },
     {
       id: "entrance",
       name: "Entrance Fees",
-      desc: "All entrance fees sa mga destinations nga included sa atong itinerary",
+      shortName: "Entrance",
+      desc: "All entrance fees for itinerary destinations",
       placeholder: "e.g., Katibawasan Falls",
-      iconClass: "icon-teal",
-      highlight: false,
-      badge: null,
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-          <path d="M13 5v2" />
-          <path d="M13 17v2" />
-          <path d="M13 11v2" />
-        </svg>`,
     },
     {
       id: "boat",
       name: "Boat Rental",
+      shortName: "Boat Rental",
       desc: "White Island and Mantigue Island",
       placeholder: "e.g., White Island boat",
-      iconClass: "icon-sky",
-      highlight: false,
-      badge: null,
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 20a2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1 2.4 2.4 0 0 1 2-1 2.4 2.4 0 0 1 2 1 2.4 2.4 0 0 0 2 1 2.4 2.4 0 0 0 2-1" />
-          <path d="M4 18l-1-3h18l-1 3" />
-          <path d="M11 12h7l-7-9v9Z" />
-          <path d="M8 12H4l4-6v6Z" />
-        </svg>`,
     },
     {
       id: "other",
       name: "Other Expenses",
+      shortName: "Other",
       desc: "Snorkeling gear rental, snacks, and other miscellaneous fees.",
       placeholder: "e.g., Snorkeling gear rental",
-      iconClass: "icon-emerald",
-      highlight: false,
-      badge: { text: "If Necessary", cls: "badge-neutral" },
-      iconSvg: `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-          <path d="M3 6h18" />
-          <path d="M16 10a4 4 0 0 1-8 0" />
-        </svg>`,
     },
   ];
+
+  function getCategoryMeta(catId) {
+    return EXPENSE_CATEGORIES.find((c) => c.id === catId) || EXPENSE_CATEGORIES[0];
+  }
 
   function createDefaultState() {
     const expenses = {};
@@ -140,23 +92,21 @@
   let state = loadState();
   let isAdmin = false;
   let adminConfigured = true;
+  let activeCategoryFilter = "all"; // "all" or a category id
   let editingContributorId = null;
   let editingExpenseItem = null; // { catId, itemId }
   let allBreakdownsOpen = true;
   let expensesSectionHidden = false;
   const openBreakdowns = new Set();
-  const collapsedExpenseCats = new Set();
+
+  // Unified Add Expense form split state
+  const unifiedAddSplit = { mode: "all", selectedIds: new Set() };
 
   // Live Database Sync State
   let backendMode = "connecting"; // "connecting" | "cloud" | "local"
   let serverVersion = null;
   let pollTimer = null;
   let isMutating = false;
-
-  const addDraftSplit = {};
-  EXPENSE_CATEGORIES.forEach((cat) => {
-    addDraftSplit[cat.id] = { mode: "all", selectedIds: new Set() };
-  });
 
   function setSyncIndicator(mode, label, title) {
     const pill = document.getElementById("sync-status");
@@ -194,7 +144,7 @@
 
     if (expSub) {
       expSub.innerHTML = isAdmin
-        ? "Add named items under each category and split them among <strong>all participants</strong> or <strong>specific people only</strong> (e.g., motorcycle vs. passenger barge fares)."
+        ? "Add expenses below and split them among <strong>all participants</strong> or <strong>specific people only</strong> (e.g., motorcycle vs. passenger barge fares)."
         : "To make everything clear for everyone, here are the shared expenses included in our ₱5,000 contribution.";
     }
     if (contribSub) {
@@ -306,7 +256,7 @@
     if (hintEl) {
       if (backendMode === "local") {
         hintEl.textContent =
-          "Local preview mode: use username \"admin\" and password \"admin\" to test editing locally.";
+          'Local preview mode: use username "admin" and password "admin" to test editing locally.';
       } else if (!adminConfigured) {
         hintEl.textContent =
           "Setup needed: add ADMIN_PASSWORD in Vercel → Settings → Environment Variables, then Redeploy.";
@@ -368,11 +318,8 @@
     const submitBtn = document.getElementById("adminLoginSubmit");
 
     function onTriggerClick() {
-      if (isAdmin) {
-        handleAdminLogout();
-      } else {
-        openAdminModal();
-      }
+      if (isAdmin) handleAdminLogout();
+      else openAdminModal();
     }
 
     if (headerBtn) headerBtn.addEventListener("click", onTriggerClick);
@@ -465,7 +412,7 @@
   // Cloud Real-Time Database Sync (/api/budget) with Local Fallback
   // =========================================================================
 
-  function applyRemoteState(data, { notify = false, focusCatId = null } = {}) {
+  function applyRemoteState(data, { notify = false } = {}) {
     const prevIds = new Set(state.contributors.map((c) => c.id));
     state = normalizeStateObject(data);
     if (typeof data.version === "number") {
@@ -479,10 +426,8 @@
     }
 
     const validIds = new Set(state.contributors.map((c) => c.id));
-    EXPENSE_CATEGORIES.forEach((cat) => {
-      addDraftSplit[cat.id].selectedIds.forEach((id) => {
-        if (!validIds.has(id)) addDraftSplit[cat.id].selectedIds.delete(id);
-      });
+    unifiedAddSplit.selectedIds.forEach((id) => {
+      if (!validIds.has(id)) unifiedAddSplit.selectedIds.delete(id);
     });
 
     if (editingContributorId && !validIds.has(editingContributorId)) {
@@ -490,7 +435,7 @@
     }
 
     saveState();
-    updateComputedViews(focusCatId);
+    updateComputedViews();
     syncToggleAllButtonLabel();
 
     if (notify) {
@@ -536,7 +481,11 @@
       startPolling();
     } catch {
       backendMode = "local";
-      setSyncIndicator("local", "Local", "Local preview mode — deploy on Vercel with Postgres for live sync");
+      setSyncIndicator(
+        "local",
+        "Local",
+        "Local preview mode — deploy on Vercel with Postgres for live sync"
+      );
       restoreLocalAdminSession();
     }
   }
@@ -564,7 +513,9 @@
       }
       if (data && Array.isArray(data.contributors)) {
         const versionChanged =
-          serverVersion !== null && typeof data.version === "number" && data.version !== serverVersion;
+          serverVersion !== null &&
+          typeof data.version === "number" &&
+          data.version !== serverVersion;
         applyRemoteState(data, { notify: versionChanged });
         setSyncIndicator("live", "Live", "Connected to live PostgreSQL database — auto-syncing");
       }
@@ -584,7 +535,7 @@
     window.addEventListener("online", pollServer);
   }
 
-  async function mutateCloud(action, payload, { focusCatId = null, onError = null } = {}) {
+  async function mutateCloud(action, payload, { onError = null } = {}) {
     if (!isAdmin) {
       openAdminModal("Admin login required to make changes.");
       return false;
@@ -615,7 +566,7 @@
         return false;
       }
 
-      applyRemoteState(data, { notify: false, focusCatId });
+      applyRemoteState(data, { notify: false });
       setSyncIndicator("live", "Live", "Connected to live PostgreSQL database — synced");
       return true;
     } catch {
@@ -711,7 +662,10 @@
     const names =
       assigned.length <= 3
         ? assigned.map((c) => c.name).join(", ")
-        : `${assigned.slice(0, 2).map((c) => c.name).join(", ")} +${assigned.length - 2}`;
+        : `${assigned
+            .slice(0, 2)
+            .map((c) => c.name)
+            .join(", ")} +${assigned.length - 2}`;
 
     return {
       label: `${names} (${assigned.length}) · ${formatPeso(share)} / ea`,
@@ -725,8 +679,9 @@
     const totalCollected = state.contributors.reduce((sum, c) => sum + c.paid, 0);
 
     const categoryTotals = {};
-    const categoryHasCustom = {};
+    const categoryCounts = {};
     let totalExpenses = 0;
+    let totalItemCount = 0;
     let hasAnyCustomSplit = false;
 
     const perContributor = {};
@@ -745,12 +700,11 @@
     EXPENSE_CATEGORIES.forEach((cat) => {
       const items = state.expenses[cat.id] || [];
       let catSum = 0;
-      let catCustom = false;
 
       items.forEach((item) => {
         catSum += item.amount;
+        totalItemCount += 1;
         if (item.splitMode === "custom") {
-          catCustom = true;
           hasAnyCustomSplit = true;
         }
         const assigned = getItemAssignedContributors(item);
@@ -773,7 +727,7 @@
       });
 
       categoryTotals[cat.id] = Math.round(catSum * 100) / 100;
-      categoryHasCustom[cat.id] = catCustom;
+      categoryCounts[cat.id] = items.length;
       totalExpenses += catSum;
     });
 
@@ -785,11 +739,12 @@
       participantCount,
       totalCollected,
       totalExpenses,
+      totalItemCount,
       avgPerHead,
       poolNet,
       hasAnyCustomSplit,
       categoryTotals,
-      categoryHasCustom,
+      categoryCounts,
       perContributor,
     };
   }
@@ -842,237 +797,6 @@
     `;
   }
 
-  // =========================================================================
-  // 1. Render Expense Categories (Read-Only for Viewers, Editable for Admin)
-  // =========================================================================
-
-  function renderExpensesGrid(totals, focusCatId = null) {
-    const gridEl = document.getElementById("expenses-grid");
-    if (!gridEl) return;
-
-    const drafts = {};
-    gridEl.querySelectorAll("[data-expense-add-form]").forEach((form) => {
-      const catId = form.getAttribute("data-expense-add-form");
-      const nameEl = form.querySelector("input[name='itemName']");
-      const amtEl = form.querySelector("input[name='itemAmount']");
-      if (catId && (nameEl || amtEl)) {
-        drafts[catId] = {
-          name: nameEl ? nameEl.value : "",
-          amount: amtEl ? amtEl.value : "",
-        };
-      }
-    });
-
-    gridEl.innerHTML = EXPENSE_CATEGORIES.map((cat) => {
-      const items = state.expenses[cat.id] || [];
-      const catTotal = totals.categoryTotals[cat.id] || 0;
-      const catHasCustom = totals.categoryHasCustom[cat.id];
-      const badgeHtml = cat.badge
-        ? `<span class="mini-badge ${cat.badge.cls}">${cat.badge.text}</span>`
-        : "";
-
-      let headerChipText = "No participants";
-      if (totals.participantCount > 0) {
-        if (catHasCustom) {
-          headerChipText = "Custom split";
-        } else {
-          headerChipText = `${formatPeso(catTotal / totals.participantCount)} / head`;
-        }
-      }
-
-      const emptyMsg = isAdmin
-        ? "No items yet — add a name and amount below."
-        : "No expenses recorded yet.";
-
-      const itemsHtml = items.length
-        ? items
-            .map((item) => {
-              const isEditingThis =
-                isAdmin &&
-                editingExpenseItem &&
-                editingExpenseItem.catId === cat.id &&
-                editingExpenseItem.itemId === item.id;
-
-              if (isEditingThis) {
-                const editSelected = new Set(
-                  item.splitMode === "custom" ? item.participantIds || [] : []
-                );
-                return `
-                  <li>
-                    <form class="expense-item-edit-form" data-item-edit-form="${cat.id}" data-item-id="${item.id}" novalidate>
-                      <input
-                        type="text"
-                        name="editItemName"
-                        class="field-input"
-                        value="${escapeHtml(item.name)}"
-                        placeholder="Expense name"
-                        maxlength="60"
-                        required
-                      />
-                      ${renderSplitSelectorHtml(
-                        `edit_${item.id}`,
-                        item.splitMode === "custom" ? "custom" : "all",
-                        editSelected
-                      )}
-                      <div class="expense-item-edit-bottom">
-                        <div class="peso-input-wrap">
-                          <span class="peso-prefix" aria-hidden="true">₱</span>
-                          <input
-                            type="number"
-                            name="editItemAmount"
-                            class="field-input has-prefix"
-                            value="${item.amount}"
-                            min="0.01"
-                            step="any"
-                            inputmode="decimal"
-                            required
-                          />
-                        </div>
-                        <button type="submit" class="btn-save-edit">Save</button>
-                        <button type="button" class="btn-cancel-edit" data-cancel-item-edit>Cancel</button>
-                      </div>
-                      <p class="expense-form-error" data-item-edit-error role="alert"></p>
-                    </form>
-                  </li>
-                `;
-              }
-
-              const assigned = getItemAssignedContributors(item);
-              const splitInfo = describeItemSplit(item, assigned);
-              const itemActionsHtml = isAdmin
-                ? `
-                    <button
-                      type="button"
-                      class="btn-item-icon"
-                      data-edit-item-cat="${cat.id}"
-                      data-edit-item-id="${item.id}"
-                      aria-label="Edit ${escapeHtml(item.name)}"
-                    >Edit</button>
-                    <button
-                      type="button"
-                      class="btn-item-icon btn-item-del"
-                      data-del-item-cat="${cat.id}"
-                      data-del-item-id="${item.id}"
-                      aria-label="Delete ${escapeHtml(item.name)}"
-                    >×</button>
-                  `
-                : "";
-
-              return `
-                <li class="expense-item-row">
-                  <div class="expense-item-info">
-                    <span class="expense-item-name">${escapeHtml(item.name)}</span>
-                    <span class="expense-item-share ${splitInfo.cls}">${escapeHtml(splitInfo.label)}</span>
-                  </div>
-                  <div class="expense-item-right">
-                    <span class="expense-item-amt">${formatPeso(item.amount)}</span>
-                    ${itemActionsHtml}
-                  </div>
-                </li>
-              `;
-            })
-            .join("")
-        : `<li class="expense-empty-hint">${emptyMsg}</li>`;
-
-      const draft = drafts[cat.id] || { name: "", amount: "" };
-      const clearDraft = focusCatId === cat.id;
-      const splitState = addDraftSplit[cat.id] || { mode: "all", selectedIds: new Set() };
-      const isCollapsed = collapsedExpenseCats.has(cat.id);
-
-      const addFormHtml = isAdmin
-        ? `
-            <form class="expense-add-form" data-expense-add-form="${cat.id}" novalidate>
-              <input
-                type="text"
-                name="itemName"
-                class="field-input"
-                aria-label="${cat.name} item name"
-                placeholder="${cat.placeholder}"
-                value="${clearDraft ? "" : escapeHtml(draft.name)}"
-                maxlength="60"
-                autocomplete="off"
-                required
-              />
-              <div class="expense-add-bottom">
-                <div class="peso-input-wrap">
-                  <span class="peso-prefix" aria-hidden="true">₱</span>
-                  <input
-                    type="number"
-                    name="itemAmount"
-                    class="field-input has-prefix"
-                    aria-label="${cat.name} item amount in pesos"
-                    placeholder="Amount"
-                    value="${clearDraft ? "" : escapeHtml(draft.amount)}"
-                    min="0.01"
-                    step="any"
-                    inputmode="decimal"
-                    required
-                  />
-                </div>
-                <button type="submit" class="btn-add-expense-item">+ Add</button>
-              </div>
-              ${renderSplitSelectorHtml(`add_${cat.id}`, splitState.mode, splitState.selectedIds)}
-              <p class="expense-form-error" data-add-error="${cat.id}" role="alert"></p>
-            </form>
-          `
-        : "";
-
-      return `
-        <article class="expense-card ${cat.highlight ? "expense-card-highlight" : ""} ${isCollapsed ? "is-collapsed" : ""}" data-cat-id="${cat.id}">
-          <div class="expense-card-top">
-            <div class="card-icon ${cat.iconClass}" aria-hidden="true">${cat.iconSvg}</div>
-            <div class="card-body">
-              <div class="card-title-row">
-                <h3 class="card-title">${cat.name}</h3>
-                ${badgeHtml}
-              </div>
-            </div>
-          </div>
-
-          <div class="expense-editor">
-            <div class="expense-cat-summary">
-              <div class="expense-cat-total-wrap">
-                <span class="expense-cat-total-label">Category Total (${items.length} ${items.length === 1 ? "item" : "items"})</span>
-                <span class="expense-cat-total" data-cat-total="${cat.id}">${formatPeso(catTotal)}</span>
-              </div>
-              <div class="expense-cat-summary-right">
-                <span class="expense-per-head-chip" data-per-head-chip="${cat.id}">${headerChipText}</span>
-                <button
-                  type="button"
-                  class="btn-cat-toggle"
-                  data-cat-toggle="${cat.id}"
-                  aria-expanded="${String(!isCollapsed)}"
-                  aria-label="${isCollapsed ? "Show" : "Hide"} ${cat.name} items"
-                >
-                  <span>${isCollapsed ? "Show" : "Hide"}</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="18 15 12 9 6 15"></polyline>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="expense-collapsible">
-              <ul class="expense-items-list" data-items-list="${cat.id}">
-                ${itemsHtml}
-              </ul>
-              ${addFormHtml}
-            </div>
-          </div>
-        </article>
-      `;
-    }).join("");
-
-    bindExpenseGridEvents(gridEl);
-
-    if (isAdmin && focusCatId) {
-      const nextInput = gridEl.querySelector(
-        `[data-expense-add-form="${focusCatId}"] input[name="itemName"]`
-      );
-      if (nextInput) nextInput.focus();
-    }
-  }
-
   function bindSplitControlEvents(container, onModeChange = null, onSelectionChange = null) {
     container.querySelectorAll("[data-split-control]").forEach((ctrl) => {
       const modeBtns = ctrl.querySelectorAll("[data-split-mode]");
@@ -1115,124 +839,318 @@
         : "all";
     const participantIds =
       splitMode === "custom"
-        ? Array.from(form.querySelectorAll("[data-people-picker] input[type='checkbox']:checked")).map(
-            (cb) => cb.value
-          )
+        ? Array.from(
+            form.querySelectorAll("[data-people-picker] input[type='checkbox']:checked")
+          ).map((cb) => cb.value)
         : [];
     return { splitMode, participantIds };
   }
 
-  function bindExpenseGridEvents(gridEl) {
-    gridEl.querySelectorAll("[data-cat-toggle]").forEach((btn) => {
+  // =========================================================================
+  // 1. Unified Single Expenses Module (Add Form + Filter Pills + Item List)
+  // =========================================================================
+
+  function renderUnifiedAddSplitControl() {
+    const slot = document.getElementById("unified-add-split-slot");
+    if (!slot) return;
+    slot.innerHTML = renderSplitSelectorHtml(
+      "unified_add",
+      unifiedAddSplit.mode,
+      unifiedAddSplit.selectedIds
+    );
+    bindSplitControlEvents(
+      slot,
+      (_ctrl, nextMode) => {
+        unifiedAddSplit.mode = nextMode;
+      },
+      (_ctrl, personId, checked) => {
+        if (checked) unifiedAddSplit.selectedIds.add(personId);
+        else unifiedAddSplit.selectedIds.delete(personId);
+      }
+    );
+  }
+
+  function bindUnifiedAddExpenseForm() {
+    const form = document.getElementById("unified-expense-form");
+    const catSelect = document.getElementById("new-expense-category");
+    const nameInput = document.getElementById("new-expense-name");
+    const amtInput = document.getElementById("new-expense-amount");
+    const errEl = document.getElementById("unified-expense-error");
+    if (!form || !catSelect || !nameInput || !amtInput) return;
+
+    function syncPlaceholder() {
+      const meta = getCategoryMeta(catSelect.value);
+      nameInput.placeholder = meta.placeholder;
+    }
+    catSelect.addEventListener("change", syncPlaceholder);
+    syncPlaceholder();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) {
+        openAdminModal("Admin login required to add expenses.");
+        return;
+      }
+
+      const categoryId = catSelect.value;
+      const name = nameInput.value.trim();
+      const rawAmt = amtInput.value.trim();
+      const amt = Number(rawAmt);
+      const { splitMode, participantIds } = readSplitFromForm(form);
+
+      if (!name) {
+        if (errEl) errEl.textContent = "Please enter an expense name.";
+        nameInput.focus();
+        return;
+      }
+      if (rawAmt === "" || !Number.isFinite(amt) || amt <= 0) {
+        if (errEl) errEl.textContent = "Please enter an amount greater than ₱0.";
+        amtInput.focus();
+        return;
+      }
+      if (splitMode === "custom" && participantIds.length === 0) {
+        if (errEl) errEl.textContent = "Select at least 1 participant to split this expense.";
+        return;
+      }
+
+      if (errEl) errEl.textContent = "";
+      const cleanAmt = clampAmount(amt, 0.01, 10000000);
+      const catMeta = getCategoryMeta(categoryId);
+
+      // Ensure added item is visible in the active filter
+      if (activeCategoryFilter !== "all" && activeCategoryFilter !== categoryId) {
+        activeCategoryFilter = "all";
+      }
+
+      if (backendMode === "cloud") {
+        const ok = await mutateCloud(
+          "add_expense",
+          { categoryId, name, amount: cleanAmt, splitMode, participantIds },
+          {
+            onError: (msg) => {
+              if (errEl) errEl.textContent = msg;
+            },
+          }
+        );
+        if (ok) {
+          nameInput.value = "";
+          amtInput.value = "";
+          unifiedAddSplit.mode = "all";
+          unifiedAddSplit.selectedIds.clear();
+          renderUnifiedAddSplitControl();
+          nameInput.focus();
+          showToast(`Added "${name}" (${formatPeso(cleanAmt)}) under ${catMeta.name}!`);
+        }
+        return;
+      }
+
+      const newItem = {
+        id: `e_${categoryId}_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        name,
+        amount: cleanAmt,
+        splitMode,
+        participantIds,
+      };
+      state.expenses[categoryId].push(newItem);
+      nameInput.value = "";
+      amtInput.value = "";
+      unifiedAddSplit.mode = "all";
+      unifiedAddSplit.selectedIds.clear();
+
+      saveState();
+      updateComputedViews();
+      nameInput.focus();
+      showToast(`Added "${name}" (${formatPeso(cleanAmt)}) under ${catMeta.name}!`);
+    });
+  }
+
+  function renderUnifiedExpensesList(totals) {
+    const filterBar = document.getElementById("expense-filter-bar");
+    const listEl = document.getElementById("unified-expenses-list");
+    if (!filterBar || !listEl) return;
+
+    // 1. Render Category Filter Pills
+    const allPillHtml = `
+      <button
+        type="button"
+        class="filter-pill ${activeCategoryFilter === "all" ? "is-active" : ""}"
+        data-filter-cat="all"
+        role="tab"
+        aria-selected="${String(activeCategoryFilter === "all")}"
+      >
+        <span>All</span>
+        <span class="filter-pill-sub">${totals.totalItemCount}</span>
+      </button>
+    `;
+
+    const catPillsHtml = EXPENSE_CATEGORIES.map((cat) => {
+      const catTotal = totals.categoryTotals[cat.id] || 0;
+      const isAct = activeCategoryFilter === cat.id;
+      const subText = catTotal > 0 ? formatPeso(catTotal) : "";
+      return `
+        <button
+          type="button"
+          class="filter-pill ${isAct ? "is-active" : ""}"
+          data-filter-cat="${cat.id}"
+          role="tab"
+          aria-selected="${String(isAct)}"
+        >
+          <span>${cat.shortName}</span>
+          ${subText ? `<span class="filter-pill-sub">${subText}</span>` : ""}
+        </button>
+      `;
+    }).join("");
+
+    filterBar.innerHTML = allPillHtml + catPillsHtml;
+
+    filterBar.querySelectorAll("[data-filter-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const catId = btn.getAttribute("data-cat-toggle");
-        const card = btn.closest(".expense-card");
-        if (!catId || !card) return;
-        const willCollapse = !collapsedExpenseCats.has(catId);
-        if (willCollapse) collapsedExpenseCats.add(catId);
-        else collapsedExpenseCats.delete(catId);
-        card.classList.toggle("is-collapsed", willCollapse);
-        btn.setAttribute("aria-expanded", String(!willCollapse));
-        const labelSpan = btn.querySelector("span");
-        if (labelSpan) labelSpan.textContent = willCollapse ? "Show" : "Hide";
+        activeCategoryFilter = btn.getAttribute("data-filter-cat") || "all";
+        renderUnifiedExpensesList(computeTotals());
       });
     });
 
+    // 2. Flatten & Filter Items
+    const flatItems = [];
+    EXPENSE_CATEGORIES.forEach((cat) => {
+      if (activeCategoryFilter !== "all" && activeCategoryFilter !== cat.id) return;
+      (state.expenses[cat.id] || []).forEach((item) => {
+        flatItems.push({ cat, item });
+      });
+    });
+
+    if (!flatItems.length) {
+      const filterName =
+        activeCategoryFilter === "all"
+          ? "shared expenses"
+          : getCategoryMeta(activeCategoryFilter).name;
+      const emptyMsg = isAdmin
+        ? `No ${filterName.toLowerCase()} yet — use the Add Expense form above.`
+        : `No ${filterName.toLowerCase()} recorded yet.`;
+      listEl.innerHTML = `<li class="expense-empty-hint">${emptyMsg}</li>`;
+      return;
+    }
+
+    listEl.innerHTML = flatItems
+      .map(({ cat, item }) => {
+        const isEditingThis =
+          isAdmin &&
+          editingExpenseItem &&
+          editingExpenseItem.catId === cat.id &&
+          editingExpenseItem.itemId === item.id;
+
+        if (isEditingThis) {
+          const editSelected = new Set(
+            item.splitMode === "custom" ? item.participantIds || [] : []
+          );
+          const catOptionsHtml = EXPENSE_CATEGORIES.map(
+            (c) =>
+              `<option value="${c.id}" ${c.id === cat.id ? "selected" : ""}>${c.name}</option>`
+          ).join("");
+
+          return `
+            <li>
+              <form class="expense-item-edit-form" data-item-edit-form="${cat.id}" data-item-id="${item.id}" novalidate>
+                <div class="expense-item-edit-top">
+                  <select name="editCategoryId" class="field-input field-select" aria-label="Expense category">
+                    ${catOptionsHtml}
+                  </select>
+                  <input
+                    type="text"
+                    name="editItemName"
+                    class="field-input"
+                    value="${escapeHtml(item.name)}"
+                    placeholder="Expense name"
+                    maxlength="60"
+                    required
+                  />
+                </div>
+                ${renderSplitSelectorHtml(
+                  `edit_${item.id}`,
+                  item.splitMode === "custom" ? "custom" : "all",
+                  editSelected
+                )}
+                <div class="expense-item-edit-bottom">
+                  <div class="peso-input-wrap">
+                    <span class="peso-prefix" aria-hidden="true">₱</span>
+                    <input
+                      type="number"
+                      name="editItemAmount"
+                      class="field-input has-prefix"
+                      value="${item.amount}"
+                      min="0.01"
+                      step="any"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                  <button type="submit" class="btn-save-edit">Save</button>
+                  <button type="button" class="btn-cancel-edit" data-cancel-item-edit>Cancel</button>
+                </div>
+                <p class="expense-form-error" data-item-edit-error role="alert"></p>
+              </form>
+            </li>
+          `;
+        }
+
+        const assigned = getItemAssignedContributors(item);
+        const splitInfo = describeItemSplit(item, assigned);
+        const itemActionsHtml = isAdmin
+          ? `
+              <button
+                type="button"
+                class="btn-item-icon"
+                data-edit-item-cat="${cat.id}"
+                data-edit-item-id="${item.id}"
+                aria-label="Edit ${escapeHtml(item.name)}"
+              >Edit</button>
+              <button
+                type="button"
+                class="btn-item-icon btn-item-del"
+                data-del-item-cat="${cat.id}"
+                data-del-item-id="${item.id}"
+                aria-label="Delete ${escapeHtml(item.name)}"
+              >×</button>
+            `
+          : "";
+
+        return `
+          <li class="expense-item-row">
+            <div class="expense-item-info">
+              <div class="unified-item-top">
+                <span class="cat-tag cat-tag-${cat.id}">${cat.name}</span>
+                <span class="expense-item-name">${escapeHtml(item.name)}</span>
+              </div>
+              <span class="expense-item-share ${splitInfo.cls}">${escapeHtml(splitInfo.label)}</span>
+            </div>
+            <div class="expense-item-right">
+              <span class="expense-item-amt">${formatPeso(item.amount)}</span>
+              ${itemActionsHtml}
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+
+    bindUnifiedExpenseListEvents(listEl);
+  }
+
+  function bindUnifiedExpenseListEvents(listEl) {
     if (!isAdmin) return;
 
-    gridEl.querySelectorAll("[data-expense-add-form]").forEach((form) => {
-      const catId = form.getAttribute("data-expense-add-form");
-      bindSplitControlEvents(
-        form,
-        (_ctrl, nextMode) => {
-          addDraftSplit[catId].mode = nextMode;
-        },
-        (_ctrl, personId, checked) => {
-          if (checked) addDraftSplit[catId].selectedIds.add(personId);
-          else addDraftSplit[catId].selectedIds.delete(personId);
-        }
-      );
-
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const nameInput = form.querySelector("input[name='itemName']");
-        const amtInput = form.querySelector("input[name='itemAmount']");
-        const errEl = form.querySelector(`[data-add-error="${catId}"]`);
-
-        const name = nameInput ? nameInput.value.trim() : "";
-        const rawAmt = amtInput ? amtInput.value.trim() : "";
-        const amt = Number(rawAmt);
-        const { splitMode, participantIds } = readSplitFromForm(form);
-
-        if (!name) {
-          if (errEl) errEl.textContent = "Please enter an expense name.";
-          if (nameInput) nameInput.focus();
-          return;
-        }
-        if (rawAmt === "" || !Number.isFinite(amt) || amt <= 0) {
-          if (errEl) errEl.textContent = "Please enter an amount greater than ₱0.";
-          if (amtInput) amtInput.focus();
-          return;
-        }
-        if (splitMode === "custom" && participantIds.length === 0) {
-          if (errEl) errEl.textContent = "Select at least 1 participant to split this expense.";
-          return;
-        }
-
-        const cleanAmt = clampAmount(amt, 0.01, 10000000);
-        const catMeta = EXPENSE_CATEGORIES.find((c) => c.id === catId);
-
-        if (backendMode === "cloud") {
-          addDraftSplit[catId] = { mode: "all", selectedIds: new Set() };
-          const ok = await mutateCloud(
-            "add_expense",
-            { categoryId: catId, name, amount: cleanAmt, splitMode, participantIds },
-            {
-              focusCatId: catId,
-              onError: (msg) => {
-                if (errEl) errEl.textContent = msg;
-              },
-            }
-          );
-          if (ok) {
-            showToast(
-              `Added "${name}" (${formatPeso(cleanAmt)}) to ${catMeta ? catMeta.name : "expenses"}!`
-            );
-          }
-          return;
-        }
-
-        const newItem = {
-          id: `e_${catId}_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-          name,
-          amount: cleanAmt,
-          splitMode,
-          participantIds,
-        };
-        state.expenses[catId].push(newItem);
-        if (nameInput) nameInput.value = "";
-        if (amtInput) amtInput.value = "";
-        addDraftSplit[catId] = { mode: "all", selectedIds: new Set() };
-
-        saveState();
-        updateComputedViews(catId);
-        showToast(
-          `Added "${name}" (${formatPeso(cleanAmt)}) to ${catMeta ? catMeta.name : "expenses"}!`
-        );
-      });
-    });
-
-    gridEl.querySelectorAll("[data-item-edit-form]").forEach((form) => {
+    listEl.querySelectorAll("[data-item-edit-form]").forEach((form) => {
       bindSplitControlEvents(form);
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const catId = form.getAttribute("data-item-edit-form");
+        const oldCatId = form.getAttribute("data-item-edit-form");
         const itemId = form.getAttribute("data-item-id");
+        const catSelect = form.querySelector("select[name='editCategoryId']");
         const nameInput = form.querySelector("input[name='editItemName']");
         const amtInput = form.querySelector("input[name='editItemAmount']");
         const errEl = form.querySelector("[data-item-edit-error]");
 
+        const newCatId = catSelect ? catSelect.value : oldCatId;
         const name = nameInput ? nameInput.value.trim() : "";
         const rawAmt = amtInput ? amtInput.value.trim() : "";
         const amt = Number(rawAmt);
@@ -1259,7 +1177,7 @@
         if (backendMode === "cloud") {
           const ok = await mutateCloud(
             "update_expense",
-            { id: itemId, categoryId: catId, name, amount: cleanAmt, splitMode, participantIds },
+            { id: itemId, categoryId: newCatId, name, amount: cleanAmt, splitMode, participantIds },
             {
               onError: (msg) => {
                 if (errEl) errEl.textContent = msg;
@@ -1270,12 +1188,22 @@
           return;
         }
 
-        const item = (state.expenses[catId] || []).find((it) => it.id === itemId);
-        if (item) {
-          item.name = name;
-          item.amount = cleanAmt;
-          item.splitMode = splitMode;
-          item.participantIds = participantIds;
+        const oldList = state.expenses[oldCatId] || [];
+        const existingIdx = oldList.findIndex((it) => it.id === itemId);
+        if (existingIdx !== -1) {
+          const updatedItem = {
+            ...oldList[existingIdx],
+            name,
+            amount: cleanAmt,
+            splitMode,
+            participantIds,
+          };
+          if (newCatId !== oldCatId) {
+            oldList.splice(existingIdx, 1);
+            state.expenses[newCatId].push(updatedItem);
+          } else {
+            oldList[existingIdx] = updatedItem;
+          }
         }
         saveState();
         updateComputedViews();
@@ -1283,7 +1211,7 @@
       });
     });
 
-    gridEl.querySelectorAll("[data-edit-item-id]").forEach((btn) => {
+    listEl.querySelectorAll("[data-edit-item-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const catId = btn.getAttribute("data-edit-item-cat");
         const itemId = btn.getAttribute("data-edit-item-id");
@@ -1292,14 +1220,14 @@
       });
     });
 
-    gridEl.querySelectorAll("[data-cancel-item-edit]").forEach((btn) => {
+    listEl.querySelectorAll("[data-cancel-item-edit]").forEach((btn) => {
       btn.addEventListener("click", () => {
         editingExpenseItem = null;
         updateComputedViews();
       });
     });
 
-    gridEl.querySelectorAll("[data-del-item-id]").forEach((btn) => {
+    listEl.querySelectorAll("[data-del-item-id]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const catId = btn.getAttribute("data-del-item-cat");
         const itemId = btn.getAttribute("data-del-item-id");
@@ -1333,10 +1261,11 @@
   // 2. Render Summaries & Per-Contributor Breakdown Cards
   // =========================================================================
 
-  function updateComputedViews(focusCatId = null) {
+  function updateComputedViews() {
     const totals = computeTotals();
 
-    renderExpensesGrid(totals, focusCatId);
+    renderUnifiedAddSplitControl();
+    renderUnifiedExpensesList(totals);
 
     const expTotalEl = document.getElementById("exp-total");
     const expPerHeadEl = document.getElementById("exp-per-head");
@@ -1693,6 +1622,7 @@
         if (!person) return;
 
         openBreakdowns.delete(id);
+        unifiedAddSplit.selectedIds.delete(id);
         if (editingContributorId === id) editingContributorId = null;
 
         if (backendMode === "cloud") {
@@ -1703,7 +1633,6 @@
 
         state.contributors = state.contributors.filter((c) => c.id !== id);
         EXPENSE_CATEGORIES.forEach((cat) => {
-          addDraftSplit[cat.id].selectedIds.delete(id);
           (state.expenses[cat.id] || []).forEach((item) => {
             if (Array.isArray(item.participantIds)) {
               item.participantIds = item.participantIds.filter((pid) => pid !== id);
@@ -1810,11 +1739,11 @@
 
   function bindGlobalControls() {
     const toggleExpensesBtn = document.getElementById("toggleExpensesBtn");
-    const expensesGrid = document.getElementById("expenses-grid");
-    if (toggleExpensesBtn && expensesGrid) {
+    const expensesModule = document.getElementById("expenses-module");
+    if (toggleExpensesBtn && expensesModule) {
       toggleExpensesBtn.addEventListener("click", () => {
         expensesSectionHidden = !expensesSectionHidden;
-        expensesGrid.classList.toggle("is-hidden", expensesSectionHidden);
+        expensesModule.classList.toggle("is-hidden", expensesSectionHidden);
         toggleExpensesBtn.textContent = expensesSectionHidden
           ? "Show Expenses"
           : "Hide Expenses";
@@ -1843,9 +1772,8 @@
       clearExpensesBtn.addEventListener("click", async () => {
         if (!isAdmin) return;
         editingExpenseItem = null;
-        EXPENSE_CATEGORIES.forEach((cat) => {
-          addDraftSplit[cat.id] = { mode: "all", selectedIds: new Set() };
-        });
+        unifiedAddSplit.mode = "all";
+        unifiedAddSplit.selectedIds.clear();
 
         if (backendMode === "cloud") {
           const ok = await mutateCloud("clear_expenses", {});
@@ -1868,9 +1796,8 @@
         if (!isAdmin) return;
         editingContributorId = null;
         editingExpenseItem = null;
-        EXPENSE_CATEGORIES.forEach((cat) => {
-          addDraftSplit[cat.id] = { mode: "all", selectedIds: new Set() };
-        });
+        unifiedAddSplit.mode = "all";
+        unifiedAddSplit.selectedIds.clear();
 
         if (backendMode === "cloud") {
           openBreakdowns.clear();
@@ -2072,6 +1999,7 @@ IMPORTANT REMINDERS:
   applyAdminModeUI(false);
   syncToggleAllButtonLabel();
   bindAdminAuthEvents();
+  bindUnifiedAddExpenseForm();
   bindAddContributorForm();
   bindGlobalControls();
   bindCopyButtons();

@@ -300,7 +300,8 @@ body.is-admin .admin-banner.admin-only {
   display: block !important;
 }
 
-body.is-admin .add-contributor-card.admin-only {
+body.is-admin .add-contributor-card.admin-only,
+body.is-admin .unified-add-card.admin-only {
   display: block !important;
 }
 
@@ -746,6 +747,186 @@ body.is-admin .add-contributor-card.admin-only {
 /* ==========================================================================
    Editable Expense / Inclusions Grid
    ========================================================================== */
+
+/* ==========================================================================
+   Unified Single Expenses Module
+   ========================================================================== */
+
+.expenses-module {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.expenses-module.is-hidden {
+  display: none;
+}
+
+.unified-add-card {
+  background: var(--surface);
+  border: 1.5px solid #d5cab6;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.unified-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.field-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234c5e64' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.unified-form-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--surface-border);
+}
+
+.unified-split-slot {
+  flex: 1;
+  min-width: 0;
+}
+
+.unified-submit-btn {
+  width: 100%;
+}
+
+/* Unified Expenses List Card */
+.unified-list-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.expense-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.expense-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--surface-border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--teal-700);
+  color: var(--teal-900);
+}
+
+.filter-pill.is-active {
+  background: var(--teal-800);
+  border-color: var(--teal-800);
+  color: #ffffff;
+}
+
+.filter-pill-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.unified-expenses-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cat-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.cat-tag-barge {
+  background: var(--teal-100);
+  color: var(--teal-800);
+}
+
+.cat-tag-accommodation {
+  background: var(--emerald-100);
+  color: var(--emerald-700);
+}
+
+.cat-tag-food {
+  background: var(--coral-100);
+  color: var(--coral-600);
+}
+
+.cat-tag-entrance {
+  background: var(--amber-100);
+  color: var(--amber-700);
+}
+
+.cat-tag-boat {
+  background: var(--sky-100);
+  color: var(--sky-700);
+}
+
+.cat-tag-other {
+  background: #ece8df;
+  color: var(--text-secondary);
+}
+
+.unified-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.expense-item-edit-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
 
 .inclusions-grid {
   display: grid;
@@ -2433,6 +2614,38 @@ body.is-admin .add-contributor-card.admin-only {
   .add-form-grid {
     grid-template-columns: 1.4fr 1fr auto;
     align-items: end;
+  }
+
+  .unified-form-grid {
+    grid-template-columns: 1.05fr 1.35fr 0.85fr;
+    align-items: end;
+  }
+
+  .unified-form-footer {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .unified-submit-btn {
+    width: auto;
+    padding: 11px 22px;
+    flex-shrink: 0;
+  }
+
+  .unified-list-card {
+    padding: 20px;
+  }
+
+  .expense-filter-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .expense-item-edit-top {
+    grid-template-columns: 0.9fr 1.3fr;
   }
 
   .btn-add-submit {

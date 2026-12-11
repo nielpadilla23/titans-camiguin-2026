@@ -213,6 +213,7 @@ module.exports = async function handler(req, res) {
         );
       } else if (action === "update_expense") {
         const id = typeof payload.id === "string" ? payload.id.trim() : "";
+        const categoryId = typeof payload.categoryId === "string" ? payload.categoryId : "";
         const name = typeof payload.name === "string" ? payload.name.trim().slice(0, 100) : "";
         const amount = roundMoney(payload.amount);
         const splitMode = payload.splitMode === "custom" ? "custom" : "all";
@@ -225,6 +226,10 @@ module.exports = async function handler(req, res) {
           await client.query("ROLLBACK");
           return sendJson(res, 400, { error: "Expense ID and name are required." });
         }
+        if (categoryId && !VALID_CATEGORIES.includes(categoryId)) {
+          await client.query("ROLLBACK");
+          return sendJson(res, 400, { error: "Invalid expense category." });
+        }
         if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
           await client.query("ROLLBACK");
           return sendJson(res, 400, { error: "Please enter an amount greater than ₱0." });
@@ -234,12 +239,21 @@ module.exports = async function handler(req, res) {
           return sendJson(res, 400, { error: "Select at least 1 participant." });
         }
 
-        await client.query(
-          `UPDATE expense_items
-           SET name = $1, amount = $2, split_mode = $3, participant_ids = $4
-           WHERE id = $5`,
-          [name, amount, splitMode, participantIds, id]
-        );
+        if (categoryId) {
+          await client.query(
+            `UPDATE expense_items
+             SET category_id = $1, name = $2, amount = $3, split_mode = $4, participant_ids = $5
+             WHERE id = $6`,
+            [categoryId, name, amount, splitMode, participantIds, id]
+          );
+        } else {
+          await client.query(
+            `UPDATE expense_items
+             SET name = $1, amount = $2, split_mode = $3, participant_ids = $4
+             WHERE id = $5`,
+            [name, amount, splitMode, participantIds, id]
+          );
+        }
       } else if (action === "delete_expense") {
         const id = typeof payload.id === "string" ? payload.id.trim() : "";
         if (!id) {

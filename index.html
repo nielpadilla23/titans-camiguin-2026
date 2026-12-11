@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Sticky Top Header -->
@@ -124,9 +124,9 @@
         <!-- Key Snapshot & Live Countdown -->
         <div class="hero-stats-panel">
           <div class="stat-box stat-price">
-            <span class="stat-label">Max Contribution / Head</span>
+            <span class="stat-label">Target Contribution</span>
             <span class="stat-value">₱5,000</span>
-            <span class="stat-sub">Auto-split &amp; refundable excess</span>
+            <span class="stat-sub">Flexible amount • refundable excess</span>
           </div>
 
           <div class="stat-divider" aria-hidden="true"></div>
@@ -284,7 +284,7 @@
           </div>
           <div class="exp-sum-item">
             <span class="exp-sum-label" id="exp-per-head-label">
-              Equal Share / Participant (<span id="exp-participant-count">4</span>)
+              Equal Share / Head (<span id="exp-participant-count">4</span> heads)
             </span>
             <span class="exp-sum-value text-coral" id="exp-per-head">₱0</span>
           </div>
@@ -333,7 +333,7 @@
             <span class="metric-value" id="summary-per-head">₱0</span>
           </div>
           <div class="summary-metric">
-            <span class="metric-label">Participants</span>
+            <span class="metric-label">Total Heads</span>
             <span class="metric-value" id="contributor-count">4</span>
           </div>
         </div>
@@ -342,26 +342,34 @@
         <form class="add-contributor-card admin-only reveal" id="add-contributor-form" novalidate>
           <div class="add-card-head">
             <h3 class="add-card-title">Add Contributor</h3>
-            <span class="max-cap-pill">Max ₱5,000 / head</span>
+            <span class="max-cap-pill">Solo (1 head) or Couple (2 heads)</span>
           </div>
 
           <div class="add-form-grid">
             <div class="field-group">
-              <label for="new-contrib-name" class="field-label">Participant Name</label>
+              <label for="new-contrib-name" class="field-label">Participant / Couple Name</label>
               <input
                 type="text"
                 id="new-contrib-name"
                 name="name"
                 class="field-input"
-                placeholder="e.g., Juan"
-                maxlength="40"
+                placeholder="e.g., Juan or Juan &amp; Maria"
+                maxlength="60"
                 autocomplete="off"
                 required
               />
             </div>
 
             <div class="field-group">
-              <label for="new-contrib-amount" class="field-label">Contribution (₱0 – ₱5,000)</label>
+              <label for="new-contrib-heads" class="field-label">Heads / Share Count</label>
+              <select id="new-contrib-heads" name="heads" class="field-input field-select">
+                <option value="1">Solo (1 head)</option>
+                <option value="2">Couple (2 heads)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="new-contrib-amount" class="field-label">Contribution (₱)</label>
               <div class="peso-input-wrap">
                 <span class="peso-prefix" aria-hidden="true">₱</span>
                 <input
@@ -371,7 +379,6 @@
                   class="field-input has-prefix"
                   placeholder="0"
                   min="0"
-                  max="5000"
                   step="any"
                   inputmode="decimal"
                   required
@@ -381,7 +388,7 @@
 
             <div class="field-action">
               <button type="submit" class="btn btn-add-submit">
-                + Add Participant
+                + Add
               </button>
             </div>
           </div>
@@ -535,6 +542,6 @@
     Summary copied to clipboard!
   </div>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

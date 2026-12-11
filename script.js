@@ -1,7 +1,8 @@
 (() => {
   "use strict";
 
-  const MAX_CONTRIBUTION = 5000;
+  const TARGET_CONTRIBUTION = 5000;
+  const MAX_AMOUNT = 10000000;
   const API_ENDPOINT = "/api/budget";
   const AUTH_ENDPOINT = "/api/auth";
   const POLL_INTERVAL_MS = 3000;
@@ -72,6 +73,10 @@
     return EXPENSE_CATEGORIES.find((c) => c.id === catId) || EXPENSE_CATEGORIES[0];
   }
 
+  function parseHeads(val) {
+    return Number(val) === 2 ? 2 : 1;
+  }
+
   function createDefaultState() {
     const expenses = {};
     EXPENSE_CATEGORIES.forEach((cat) => {
@@ -80,10 +85,10 @@
 
     return {
       contributors: [
-        { id: "c1", name: "Wildence", paid: 3000 },
-        { id: "c2", name: "Marvin", paid: 2500 },
-        { id: "c3", name: "Aljun", paid: 2000 },
-        { id: "c4", name: "Niel P.", paid: 2500 },
+        { id: "c1", name: "Wildence", paid: 3000, heads: 1 },
+        { id: "c2", name: "Marvin", paid: 2500, heads: 1 },
+        { id: "c3", name: "Aljun", paid: 2000, heads: 1 },
+        { id: "c4", name: "Niel P.", paid: 2500, heads: 1 },
       ],
       expenses,
     };
@@ -92,14 +97,13 @@
   let state = loadState();
   let isAdmin = false;
   let adminConfigured = true;
-  let activeCategoryFilter = "all"; // "all" or a category id
+  let activeCategoryFilter = "all";
   let editingContributorId = null;
-  let editingExpenseItem = null; // { catId, itemId }
+  let editingExpenseItem = null;
   let allBreakdownsOpen = true;
   let expensesSectionHidden = false;
   const openBreakdowns = new Set();
 
-  // Unified Add Expense form split state
   const unifiedAddSplit = { mode: "all", selectedIds: new Set() };
 
   // Live Database Sync State
@@ -144,13 +148,13 @@
 
     if (expSub) {
       expSub.innerHTML = isAdmin
-        ? "Add expenses below and split them among <strong>all participants</strong> or <strong>specific people only</strong> (e.g., motorcycle vs. passenger barge fares)."
-        : "To make everything clear for everyone, here are the shared expenses included in our ₱5,000 contribution.";
+        ? "Add expenses below and split them among <strong>all heads</strong> or <strong>specific people only</strong> (e.g., motorcycle vs. passenger barge fares)."
+        : "To make everything clear for everyone, here are the shared expenses included in our trip pool.";
     }
     if (contribSub) {
       contribSub.innerHTML = isAdmin
-        ? "Add or edit contributors below (<strong>₱5,000 maximum per head</strong>). Shared expenses are automatically deducted from each participant."
-        : "Target contribution is <strong>₱5,000 maximum per head</strong>. Shared expenses are automatically deducted from each participant with a full category breakdown.";
+        ? "Add or edit solo (1 head) or couple (2 heads) contributors with any contribution amount. Shared expenses automatically split by total headcount."
+        : "Shared expenses automatically split by total headcount (1 head for solo, 2 heads for couples sharing one contribution) with a full category breakdown.";
     }
 
     updateComputedViews();
@@ -171,7 +175,8 @@
       .map((c, idx) => ({
         id: String(c.id || `c_${Date.now()}_${idx}`),
         name: c.name.trim(),
-        paid: clampAmount(c.paid, 0, MAX_CONTRIBUTION),
+        paid: clampAmount(c.paid, 0, MAX_AMOUNT),
+        heads: parseHeads(c.heads),
       }));
 
     const validIdSet = new Set(cleanContributors.map((c) => c.id));
@@ -189,7 +194,7 @@
             return {
               id: String(item.id || `e_${cat.id}_${Date.now()}_${idx}`),
               name: item.name.trim(),
-              amount: clampAmount(item.amount, 0, 10000000),
+              amount: clampAmount(item.amount, 0, MAX_AMOUNT),
               splitMode,
               participantIds,
             };
@@ -203,7 +208,7 @@
               typeof savedCat.note === "string" && savedCat.note.trim()
                 ? savedCat.note.trim()
                 : cat.name,
-            amount: clampAmount(savedCat.amount, 0, 10000000),
+            amount: clampAmount(savedCat.amount, 0, MAX_AMOUNT),
             splitMode: "all",
             participantIds: [],
           },
@@ -612,7 +617,7 @@
   function getInitials(name) {
     return (
       name
-        .replace(/\./g, "")
+        .replace(/[.&]/g, " ")
         .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
@@ -634,28 +639,33 @@
   }
 
   function describeItemSplit(item, assigned) {
-    if (!assigned.length) {
+    const totalAssignedHeads = assigned.reduce((sum, c) => sum + parseHeads(c.heads), 0);
+    if (!assigned.length || totalAssignedHeads === 0) {
       return {
         label: isAdmin ? "Unassigned (0 selected — click Edit)" : "Unassigned",
         cls: "is-warning",
-        sharePerPerson: 0,
+        sharePerHead: 0,
       };
     }
 
-    const share = item.amount / assigned.length;
+    const perHead = item.amount / totalAssignedHeads;
+    const headWord = totalAssignedHeads === 1 ? "head" : "heads";
+
     if (item.splitMode !== "custom") {
       return {
-        label: `All (${assigned.length}) · ${formatPeso(share)} / head`,
+        label: `All (${totalAssignedHeads} ${headWord}) · ${formatPeso(perHead)} / head`,
         cls: "",
-        sharePerPerson: share,
+        sharePerHead: perHead,
       };
     }
 
     if (assigned.length === 1) {
+      const only = assigned[0];
+      const coupleNote = parseHeads(only.heads) === 2 ? " (2 heads)" : "";
       return {
-        label: `Only ${assigned[0].name} · ${formatPeso(share)}`,
+        label: `Only ${only.name}${coupleNote} · ${formatPeso(item.amount)}`,
         cls: "is-custom",
-        sharePerPerson: share,
+        sharePerHead: perHead,
       };
     }
 
@@ -668,14 +678,15 @@
             .join(", ")} +${assigned.length - 2}`;
 
     return {
-      label: `${names} (${assigned.length}) · ${formatPeso(share)} / ea`,
+      label: `${names} (${totalAssignedHeads} ${headWord}) · ${formatPeso(perHead)} / head`,
       cls: "is-custom",
-      sharePerPerson: share,
+      sharePerHead: perHead,
     };
   }
 
   function computeTotals() {
-    const participantCount = state.contributors.length;
+    const entryCount = state.contributors.length;
+    const totalHeads = state.contributors.reduce((sum, c) => sum + parseHeads(c.heads), 0);
     const totalCollected = state.contributors.reduce((sum, c) => sum + c.paid, 0);
 
     const categoryTotals = {};
@@ -708,19 +719,24 @@
           hasAnyCustomSplit = true;
         }
         const assigned = getItemAssignedContributors(item);
-        if (assigned.length > 0) {
-          const share = item.amount / assigned.length;
+        const totalAssignedHeads = assigned.reduce((sum, p) => sum + parseHeads(p.heads), 0);
+        if (totalAssignedHeads > 0) {
+          const perHeadShare = item.amount / totalAssignedHeads;
           assigned.forEach((person) => {
             const ledger = perContributor[person.id];
             if (!ledger) return;
+            const personHeads = parseHeads(person.heads);
+            const share = perHeadShare * personHeads;
             ledger.byCategory[cat.id] += share;
             ledger.totalDeducted += share;
             ledger.itemsByCategory[cat.id].push({
               item,
               share,
-              splitCount: assigned.length,
+              perHeadShare,
+              totalAssignedHeads,
+              assignedEntryCount: assigned.length,
+              personHeads,
               isCustom: item.splitMode === "custom",
-              assignedNames: assigned.map((a) => a.name),
             });
           });
         }
@@ -732,11 +748,12 @@
     });
 
     totalExpenses = Math.round(totalExpenses * 100) / 100;
-    const avgPerHead = participantCount > 0 ? totalExpenses / participantCount : 0;
+    const avgPerHead = totalHeads > 0 ? totalExpenses / totalHeads : 0;
     const poolNet = totalCollected - totalExpenses;
 
     return {
-      participantCount,
+      entryCount,
+      totalHeads,
       totalCollected,
       totalExpenses,
       totalItemCount,
@@ -750,11 +767,12 @@
   }
 
   function renderSplitSelectorHtml(prefix, mode, selectedSet) {
-    const count = state.contributors.length;
-    const chipsHtml = count
+    const totalHeads = state.contributors.reduce((sum, c) => sum + parseHeads(c.heads), 0);
+    const chipsHtml = state.contributors.length
       ? state.contributors
           .map((c) => {
             const isSel = selectedSet.has(c.id);
+            const headsTag = parseHeads(c.heads) === 2 ? " (2)" : "";
             return `
               <label class="person-chip ${isSel ? "is-selected" : ""}" data-chip-label>
                 <input
@@ -764,7 +782,7 @@
                   ${isSel ? "checked" : ""}
                 />
                 <span class="person-chip-check" aria-hidden="true">${isSel ? "✓" : ""}</span>
-                <span>${escapeHtml(c.name)}</span>
+                <span>${escapeHtml(c.name)}${headsTag}</span>
               </label>
             `;
           })
@@ -781,7 +799,7 @@
               class="btn-split-mode ${mode === "all" ? "is-active" : ""}"
               data-split-mode="all"
               aria-pressed="${String(mode === "all")}"
-            >All (${count})</button>
+            >All (${totalHeads} ${totalHeads === 1 ? "head" : "heads"})</button>
             <button
               type="button"
               class="btn-split-mode ${mode === "custom" ? "is-active" : ""}"
@@ -914,10 +932,9 @@
       }
 
       if (errEl) errEl.textContent = "";
-      const cleanAmt = clampAmount(amt, 0.01, 10000000);
+      const cleanAmt = clampAmount(amt, 0.01, MAX_AMOUNT);
       const catMeta = getCategoryMeta(categoryId);
 
-      // Ensure added item is visible in the active filter
       if (activeCategoryFilter !== "all" && activeCategoryFilter !== categoryId) {
         activeCategoryFilter = "all";
       }
@@ -969,7 +986,6 @@
     const listEl = document.getElementById("unified-expenses-list");
     if (!filterBar || !listEl) return;
 
-    // 1. Render Category Filter Pills
     const allPillHtml = `
       <button
         type="button"
@@ -1010,7 +1026,6 @@
       });
     });
 
-    // 2. Flatten & Filter Items
     const flatItems = [];
     EXPENSE_CATEGORIES.forEach((cat) => {
       if (activeCategoryFilter !== "all" && activeCategoryFilter !== cat.id) return;
@@ -1171,7 +1186,7 @@
           return;
         }
 
-        const cleanAmt = clampAmount(amt, 0.01, 10000000);
+        const cleanAmt = clampAmount(amt, 0.01, MAX_AMOUNT);
         editingExpenseItem = null;
 
         if (backendMode === "cloud") {
@@ -1276,9 +1291,10 @@
     if (expTotalEl) expTotalEl.textContent = formatPeso(totals.totalExpenses);
     if (expPerHeadEl) expPerHeadEl.textContent = formatPeso(totals.avgPerHead);
     if (expPerHeadLabelEl) {
+      const headWord = totals.totalHeads === 1 ? "head" : "heads";
       expPerHeadLabelEl.innerHTML = totals.hasAnyCustomSplit
-        ? `Avg Share / Participant (<span id="exp-participant-count">${totals.participantCount}</span>)`
-        : `Equal Share / Participant (<span id="exp-participant-count">${totals.participantCount}</span>)`;
+        ? `Avg Share / Head (<span id="exp-participant-count">${totals.totalHeads}</span> ${headWord})`
+        : `Equal Share / Head (<span id="exp-participant-count">${totals.totalHeads}</span> ${headWord})`;
     }
     if (expPoolLabelEl && expPoolNetEl) {
       if (totals.poolNet >= -0.005) {
@@ -1306,7 +1322,7 @@
         ? "Avg / Head"
         : "Deducted / Head";
     }
-    if (contributorCountEl) contributorCountEl.textContent = String(totals.participantCount);
+    if (contributorCountEl) contributorCountEl.textContent = String(totals.totalHeads);
 
     renderContributors(totals);
   }
@@ -1331,12 +1347,18 @@
     listEl.innerHTML = state.contributors
       .map((person, index) => {
         const avatar = getAvatarStyle(index);
-        const pct = Math.min(100, Math.round((person.paid / MAX_CONTRIBUTION) * 100));
-        const remToCap = Math.max(0, MAX_CONTRIBUTION - person.paid);
-        const capLabel =
-          remToCap > 0
-            ? `${formatPeso(remToCap)} left to ₱5,000 cap`
-            : "Paid full ₱5,000 max";
+        const heads = parseHeads(person.heads);
+        const isCouple = heads === 2;
+        const pct = Math.min(100, Math.round((person.paid / TARGET_CONTRIBUTION) * 100));
+
+        let targetLabel = "";
+        if (person.paid < TARGET_CONTRIBUTION) {
+          targetLabel = `${formatPeso(TARGET_CONTRIBUTION - person.paid)} to ₱5,000 target`;
+        } else if (person.paid === TARGET_CONTRIBUTION) {
+          targetLabel = "Reached ₱5,000 target";
+        } else {
+          targetLabel = `+${formatPeso(person.paid - TARGET_CONTRIBUTION)} above ₱5,000`;
+        }
 
         const ledger = totals.perContributor[person.id];
         const deducted = ledger ? ledger.totalDeducted : 0;
@@ -1384,12 +1406,19 @@
                     class="field-input"
                     name="name"
                     value="${escapeHtml(person.name)}"
-                    maxlength="40"
+                    maxlength="60"
                     required
                   />
                 </div>
                 <div class="field-group">
-                  <label class="field-label" for="edit-amt-${person.id}">Contribution (Max ₱5,000)</label>
+                  <label class="field-label" for="edit-heads-${person.id}">Type</label>
+                  <select id="edit-heads-${person.id}" class="field-input field-select" name="heads">
+                    <option value="1" ${heads === 1 ? "selected" : ""}>Solo (1 head)</option>
+                    <option value="2" ${heads === 2 ? "selected" : ""}>Couple (2 heads)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="edit-amt-${person.id}">Contribution (₱)</label>
                   <div class="peso-input-wrap">
                     <span class="peso-prefix" aria-hidden="true">₱</span>
                     <input
@@ -1399,7 +1428,6 @@
                       name="amount"
                       value="${person.paid}"
                       min="0"
-                      max="${MAX_CONTRIBUTION}"
                       step="any"
                       inputmode="decimal"
                       required
@@ -1422,11 +1450,14 @@
 
           const subItemsHtml = catItems
             .map((entry) => {
-              let detailText = `${formatPeso(entry.item.amount)} ÷ ${entry.splitCount}`;
-              if (entry.isCustom && entry.splitCount === 1) {
-                detailText = "Only you";
-              } else if (entry.isCustom) {
-                detailText = `${formatPeso(entry.item.amount)} ÷ ${entry.splitCount} selected`;
+              let detailText = "";
+              if (entry.isCustom && entry.assignedEntryCount === 1) {
+                detailText = entry.personHeads === 2 ? "Only your couple" : "Only you";
+              } else if (entry.personHeads === 2) {
+                detailText = `${formatPeso(entry.item.amount)} ÷ ${entry.totalAssignedHeads} heads × 2`;
+              } else {
+                const headLabel = entry.isCustom ? "selected heads" : "heads";
+                detailText = `${formatPeso(entry.item.amount)} ÷ ${entry.totalAssignedHeads} ${headLabel}`;
               }
               return `
                 <li class="breakdown-row breakdown-subitem">
@@ -1446,9 +1477,21 @@
           `;
         }).join("");
 
-        const deductedSubLabel = totals.hasAnyCustomSplit
-          ? "Based on assigned items"
-          : `Equal split (÷ ${totals.participantCount})`;
+        let deductedSubLabel = `Equal split (÷ ${totals.totalHeads} heads)`;
+        if (isCouple) {
+          deductedSubLabel = totals.hasAnyCustomSplit
+            ? "Combined share (2 heads)"
+            : `2 heads of ${totals.totalHeads} total`;
+        } else if (totals.hasAnyCustomSplit) {
+          deductedSubLabel = "Based on assigned items";
+        }
+
+        const coupleBadgeHtml = isCouple
+          ? `<span class="couple-badge">Couple · 2 heads</span>`
+          : "";
+        const subMetaText = isCouple
+          ? "Shared couple pool (2 heads)"
+          : `${pct}% of ₱5,000 target`;
 
         return `
           <article class="contributor-card" data-contrib-id="${person.id}">
@@ -1458,8 +1501,11 @@
                   ${escapeHtml(getInitials(person.name))}
                 </span>
                 <div class="contrib-name-wrap">
-                  <span class="contrib-name">${escapeHtml(person.name)}</span>
-                  <span class="contrib-pct">${pct}% of ₱5,000</span>
+                  <div class="contrib-name-row">
+                    <span class="contrib-name">${escapeHtml(person.name)}</span>
+                    ${coupleBadgeHtml}
+                  </div>
+                  <span class="contrib-pct">${subMetaText}</span>
                 </div>
               </div>
               ${contribActionsHtml}
@@ -1470,9 +1516,9 @@
             <div class="contrib-progress-wrap">
               <div class="contrib-progress-meta">
                 <span class="contrib-paid-inline">${formatPeso(person.paid)}</span>
-                <span class="contrib-cap-rem">${capLabel}</span>
+                <span class="contrib-cap-rem">${targetLabel}</span>
               </div>
-              <div class="progress-track" role="progressbar" aria-label="${escapeHtml(person.name)} contribution progress" aria-valuenow="${person.paid}" aria-valuemin="0" aria-valuemax="${MAX_CONTRIBUTION}">
+              <div class="progress-track" role="progressbar" aria-label="${escapeHtml(person.name)} contribution progress" aria-valuenow="${Math.min(person.paid, TARGET_CONTRIBUTION)}" aria-valuemin="0" aria-valuemax="${TARGET_CONTRIBUTION}">
                 <div class="progress-fill" style="width:${pct}%"></div>
               </div>
             </div>
@@ -1566,10 +1612,12 @@
         e.preventDefault();
         const id = form.getAttribute("data-edit-form");
         const nameInput = form.querySelector("input[name='name']");
+        const headsSelect = form.querySelector("select[name='heads']");
         const amtInput = form.querySelector("input[name='amount']");
         const errorEl = form.querySelector(`[data-edit-error="${id}"]`);
 
         const name = nameInput.value.trim();
+        const heads = parseHeads(headsSelect ? headsSelect.value : 1);
         const rawAmt = amtInput.value.trim();
         const amt = Number(rawAmt);
 
@@ -1577,13 +1625,8 @@
           if (errorEl) errorEl.textContent = "Please enter a participant name.";
           return;
         }
-        if (rawAmt === "" || !Number.isFinite(amt) || amt < 0) {
-          if (errorEl)
-            errorEl.textContent = "Please enter a valid contribution amount (₱0 – ₱5,000).";
-          return;
-        }
-        if (amt > MAX_CONTRIBUTION) {
-          if (errorEl) errorEl.textContent = "Maximum contribution is ₱5,000 per head.";
+        if (rawAmt === "" || !Number.isFinite(amt) || amt < 0 || amt > MAX_AMOUNT) {
+          if (errorEl) errorEl.textContent = "Please enter a valid contribution amount (₱0 or more).";
           return;
         }
 
@@ -1593,7 +1636,7 @@
         if (backendMode === "cloud") {
           const ok = await mutateCloud(
             "update_contributor",
-            { id, name, paid: cleanAmt },
+            { id, name, paid: cleanAmt, heads },
             {
               onError: (msg) => {
                 if (errorEl) errorEl.textContent = msg;
@@ -1608,6 +1651,7 @@
         if (person) {
           person.name = name;
           person.paid = cleanAmt;
+          person.heads = heads;
         }
         saveState();
         updateComputedViews();
@@ -1661,18 +1705,10 @@
   function bindAddContributorForm() {
     const form = document.getElementById("add-contributor-form");
     const nameInput = document.getElementById("new-contrib-name");
+    const headsSelect = document.getElementById("new-contrib-heads");
     const amountInput = document.getElementById("new-contrib-amount");
     const errorEl = document.getElementById("add-form-error");
     if (!form || !nameInput || !amountInput) return;
-
-    amountInput.addEventListener("input", () => {
-      const val = Number(amountInput.value);
-      if (Number.isFinite(val) && val > MAX_CONTRIBUTION) {
-        if (errorEl) errorEl.textContent = "Maximum contribution is ₱5,000 per head.";
-      } else if (errorEl && errorEl.textContent.includes("5,000")) {
-        errorEl.textContent = "";
-      }
-    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1682,34 +1718,30 @@
       }
 
       const name = nameInput.value.trim();
+      const heads = parseHeads(headsSelect ? headsSelect.value : 1);
       const rawAmt = amountInput.value.trim();
       const amt = rawAmt === "" ? 0 : Number(rawAmt);
 
       if (!name) {
-        if (errorEl) errorEl.textContent = "Please enter the participant's name.";
+        if (errorEl) errorEl.textContent = "Please enter the participant or couple name.";
         nameInput.focus();
         return;
       }
 
-      if (!Number.isFinite(amt) || amt < 0) {
-        if (errorEl) errorEl.textContent = "Contribution cannot be negative.";
-        amountInput.focus();
-        return;
-      }
-
-      if (amt > MAX_CONTRIBUTION) {
-        if (errorEl) errorEl.textContent = "Maximum contribution is ₱5,000 per head.";
+      if (!Number.isFinite(amt) || amt < 0 || amt > MAX_AMOUNT) {
+        if (errorEl) errorEl.textContent = "Please enter a valid contribution amount (₱0 or more).";
         amountInput.focus();
         return;
       }
 
       if (errorEl) errorEl.textContent = "";
       const cleanAmt = Math.round(amt * 100) / 100;
+      const typeLabel = heads === 2 ? " (Couple · 2 heads)" : "";
 
       if (backendMode === "cloud") {
         const ok = await mutateCloud(
           "add_contributor",
-          { name, paid: cleanAmt },
+          { name, paid: cleanAmt, heads },
           {
             onError: (msg) => {
               if (errorEl) errorEl.textContent = msg;
@@ -1719,21 +1751,23 @@
         if (ok) {
           nameInput.value = "";
           amountInput.value = "";
-          showToast(`Added ${name} (${formatPeso(cleanAmt)}) — synced live!`);
+          if (headsSelect) headsSelect.value = "1";
+          showToast(`Added ${name}${typeLabel} (${formatPeso(cleanAmt)}) — synced live!`);
         }
         return;
       }
 
       const newId = `c_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-      state.contributors.push({ id: newId, name, paid: cleanAmt });
+      state.contributors.push({ id: newId, name, paid: cleanAmt, heads });
       openBreakdowns.add(newId);
 
       nameInput.value = "";
       amountInput.value = "";
+      if (headsSelect) headsSelect.value = "1";
       saveState();
       updateComputedViews();
       syncToggleAllButtonLabel();
-      showToast(`Added ${name} (${formatPeso(cleanAmt)}) — expenses auto-recalculated!`);
+      showToast(`Added ${name}${typeLabel} (${formatPeso(cleanAmt)}) — expenses recalculated!`);
     });
   }
 
@@ -1847,8 +1881,9 @@
 
     const contributorLines = state.contributors
       .map((c) => {
+        const coupleTag = parseHeads(c.heads) === 2 ? " (Couple · 2 heads)" : "";
         if (!hasExpenses) {
-          return `${c.name} - ${formatPeso(c.paid)}`;
+          return `${c.name}${coupleTag} - ${formatPeso(c.paid)}`;
         }
         const deducted = totals.perContributor[c.id]?.totalDeducted || 0;
         const net = Math.round((c.paid - deducted) * 100) / 100;
@@ -1858,21 +1893,21 @@
             : net < -0.005
             ? `Balance Due: ${formatPeso(Math.abs(net))}`
             : "Settled";
-        return `${c.name} - Paid: ${formatPeso(c.paid)} | Deducted: -${formatPeso(deducted)} | ${status}`;
+        return `${c.name}${coupleTag} - Paid: ${formatPeso(c.paid)} | Deducted: -${formatPeso(deducted)} | ${status}`;
       })
       .join("\n");
 
     const expenseSummaryBlock = hasExpenses
-      ? `\nEXPENSE SUMMARY (${totals.participantCount} participants):\nTotal Collected: ${formatPeso(totals.totalCollected)}\nTotal Expenses: ${formatPeso(totals.totalExpenses)}\n${totals.poolNet >= 0 ? "Remaining Group Pool" : "Group Shortfall"}: ${formatPeso(totals.poolNet)}\n`
+      ? `\nEXPENSE SUMMARY (${totals.totalHeads} total heads):\nTotal Collected: ${formatPeso(totals.totalCollected)}\nTotal Expenses: ${formatPeso(totals.totalExpenses)}\n${totals.poolNet >= 0 ? "Remaining Group Pool" : "Group Shortfall"}: ${formatPeso(totals.poolNet)}\n`
       : "";
 
     return `TITANS CAMIGUIN '26!
 
 DATE: DECEMBER 12–14, 2026 (SATURDAY–MONDAY)
 
-To make everything clear for everyone, here are the expenses included in our ₱5,000 contribution:
+To make everything clear for everyone, here are the shared expenses for our trip:
 
-WHAT'S INCLUDED IN THE ₱5,000?
+SHARED EXPENSES:
 ${expenseLines}
 ${expenseSummaryBlock}
 Here is the current contribution update:

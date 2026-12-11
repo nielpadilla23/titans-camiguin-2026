@@ -11,10 +11,10 @@ const VALID_CATEGORIES = [
 ];
 
 const DEFAULT_CONTRIBUTORS = [
-  { id: "c1", name: "Wildence", paid: 3000 },
-  { id: "c2", name: "Marvin", paid: 2500 },
-  { id: "c3", name: "Aljun", paid: 2000 },
-  { id: "c4", name: "Niel P.", paid: 2500 },
+  { id: "c1", name: "Wildence", paid: 3000, heads: 1 },
+  { id: "c2", name: "Marvin", paid: 2500, heads: 1 },
+  { id: "c3", name: "Aljun", paid: 2000, heads: 1 },
+  { id: "c4", name: "Niel P.", paid: 2500, heads: 1 },
 ];
 
 let pool = null;
@@ -86,9 +86,41 @@ async function ensureSchemaAndSeed() {
         CREATE TABLE IF NOT EXISTS contributors (
           id TEXT PRIMARY KEY,
           name VARCHAR(60) NOT NULL,
-          paid NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (paid >= 0 AND paid <= 5000),
+          paid NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (paid >= 0),
+          heads SMALLINT NOT NULL DEFAULT 1 CHECK (heads IN (1, 2)),
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+      `);
+
+      // Live-safe migrations for existing databases:
+      // 1) Add heads column (1 = solo, 2 = couple)
+      await client.query(`
+        ALTER TABLE contributors
+        ADD COLUMN IF NOT EXISTS heads SMALLINT NOT NULL DEFAULT 1;
+      `);
+
+      // 2) Drop legacy <= 5000 CHECK constraint so contributions are uncapped
+      await client.query(`
+        DO $$
+        DECLARE
+          r RECORD;
+        BEGIN
+          FOR r IN
+            SELECT conname
+            FROM pg_constraint
+            WHERE conrelid = 'contributors'::regclass
+              AND contype = 'c'
+              AND pg_get_constraintdef(oid) ILIKE '%5000%'
+          LOOP
+            EXECUTE format('ALTER TABLE contributors DROP CONSTRAINT IF EXISTS %I', r.conname);
+          END LOOP;
+        END $$;
+      `);
+
+      // 3) Ensure non-negative paid & valid heads constraints exist
+      await client.query(`
+        ALTER TABLE contributors
+        ALTER COLUMN paid TYPE NUMERIC(12, 2);
       `);
 
       await client.query(`
@@ -119,10 +151,10 @@ async function ensureSchemaAndSeed() {
         for (let i = 0; i < DEFAULT_CONTRIBUTORS.length; i += 1) {
           const person = DEFAULT_CONTRIBUTORS[i];
           await client.query(
-            `INSERT INTO contributors (id, name, paid, created_at)
-             VALUES ($1, $2, $3, NOW() + ($4 || ' milliseconds')::INTERVAL)
+            `INSERT INTO contributors (id, name, paid, heads, created_at)
+             VALUES ($1, $2, $3, $4, NOW() + ($5 || ' milliseconds')::INTERVAL)
              ON CONFLICT (id) DO NOTHING`,
-            [person.id, person.name, person.paid, i * 10]
+            [person.id, person.name, person.paid, person.heads || 1, i * 10]
           );
         }
         await client.query(
@@ -176,7 +208,7 @@ async function readFullState(client) {
   const meta = await getMeta(client);
 
   const contribRes = await client.query(
-    `SELECT id, name, paid FROM contributors ORDER BY created_at ASC, id ASC`
+    `SELECT id, name, paid, heads FROM contributors ORDER BY created_at ASC, id ASC`
   );
 
   const expenseRes = await client.query(
@@ -189,6 +221,7 @@ async function readFullState(client) {
     id: row.id,
     name: row.name,
     paid: Number(row.paid),
+    heads: Number(row.heads) === 2 ? 2 : 1,
   }));
 
   const expenses = {};

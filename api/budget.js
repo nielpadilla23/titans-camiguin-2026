@@ -10,7 +10,11 @@ const {
   readFullState,
 } = require("./_db");
 
-const MAX_CONTRIBUTION = 5000;
+const MAX_AMOUNT = 10000000;
+
+function parseHeads(val) {
+  return Number(val) === 2 ? 2 : 1;
+}
 
 function makeId(prefix) {
   if (typeof crypto.randomUUID === "function") {
@@ -125,46 +129,40 @@ module.exports = async function handler(req, res) {
       if (action === "add_contributor") {
         const name = typeof payload.name === "string" ? payload.name.trim().slice(0, 60) : "";
         const paid = roundMoney(payload.paid);
+        const heads = parseHeads(payload.heads);
 
         if (!name) {
           await client.query("ROLLBACK");
           return sendJson(res, 400, { error: "Please enter the participant's name." });
         }
-        if (!Number.isFinite(paid) || paid < 0) {
+        if (!Number.isFinite(paid) || paid < 0 || paid > MAX_AMOUNT) {
           await client.query("ROLLBACK");
-          return sendJson(res, 400, { error: "Contribution cannot be negative." });
-        }
-        if (paid > MAX_CONTRIBUTION) {
-          await client.query("ROLLBACK");
-          return sendJson(res, 400, { error: "Maximum contribution is ₱5,000 per head." });
+          return sendJson(res, 400, { error: "Please enter a valid contribution amount (₱0 or more)." });
         }
 
         const id = makeId("c");
         await client.query(
-          `INSERT INTO contributors (id, name, paid) VALUES ($1, $2, $3)`,
-          [id, name, paid]
+          `INSERT INTO contributors (id, name, paid, heads) VALUES ($1, $2, $3, $4)`,
+          [id, name, paid, heads]
         );
       } else if (action === "update_contributor") {
         const id = typeof payload.id === "string" ? payload.id.trim() : "";
         const name = typeof payload.name === "string" ? payload.name.trim().slice(0, 60) : "";
         const paid = roundMoney(payload.paid);
+        const heads = parseHeads(payload.heads);
 
         if (!id || !name) {
           await client.query("ROLLBACK");
           return sendJson(res, 400, { error: "Valid contributor ID and name are required." });
         }
-        if (!Number.isFinite(paid) || paid < 0) {
+        if (!Number.isFinite(paid) || paid < 0 || paid > MAX_AMOUNT) {
           await client.query("ROLLBACK");
-          return sendJson(res, 400, { error: "Contribution cannot be negative." });
-        }
-        if (paid > MAX_CONTRIBUTION) {
-          await client.query("ROLLBACK");
-          return sendJson(res, 400, { error: "Maximum contribution is ₱5,000 per head." });
+          return sendJson(res, 400, { error: "Please enter a valid contribution amount (₱0 or more)." });
         }
 
         await client.query(
-          `UPDATE contributors SET name = $1, paid = $2 WHERE id = $3`,
-          [name, paid, id]
+          `UPDATE contributors SET name = $1, paid = $2, heads = $3 WHERE id = $4`,
+          [name, paid, heads, id]
         );
       } else if (action === "delete_contributor") {
         const id = typeof payload.id === "string" ? payload.id.trim() : "";
@@ -269,9 +267,9 @@ module.exports = async function handler(req, res) {
         for (let i = 0; i < DEFAULT_CONTRIBUTORS.length; i += 1) {
           const person = DEFAULT_CONTRIBUTORS[i];
           await client.query(
-            `INSERT INTO contributors (id, name, paid, created_at)
-             VALUES ($1, $2, $3, NOW() + ($4 || ' milliseconds')::INTERVAL)`,
-            [person.id, person.name, person.paid, i * 10]
+            `INSERT INTO contributors (id, name, paid, heads, created_at)
+             VALUES ($1, $2, $3, $4, NOW() + ($5 || ' milliseconds')::INTERVAL)`,
+            [person.id, person.name, person.paid, person.heads || 1, i * 10]
           );
         }
       } else {
